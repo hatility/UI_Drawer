@@ -1,5 +1,5 @@
 // 사이트 푸터: 그려봄 · My Pick 과 같은 틀 (브랜드 + 하틸리티 칩 · 링크 두 열 · 저작권 줄). 끝이 있는 화면 아래에만 붙어요.
-import { AUTHOR, ORG, ORG_LINE, REPO, issueUrl } from './about'
+import { AUTHOR, HATILITY_HOME, ORG, ORG_LINE, REPO, issueUrl } from './about'
 import { useTx } from './i18n'
 
 export function SiteFooter() {
@@ -14,7 +14,7 @@ export function SiteFooter() {
           <div className="foot-brand">
             <a className="foot-mark" href="#/" aria-label={tx('UI Drawer 처음으로', 'UI Drawer home')}><img src="/icon-192.png" alt="" width={28} height={28} /><b>UI Drawer</b></a>
             <p>{tx('이름이 생각 안 나는 그 UI, 서랍에서 꺼내 보세요. 가입 없이, 기록은 내 브라우저에만 남아요.', 'That UI whose name you forgot — pull it out of the drawer. No sign-up; everything stays in your browser.')}</p>
-            <a className="foot-hat" href={ORG.url} {...ext}><img src="/hatility.png" alt="" width={30} height={30} /><span><b>{tx('하틸리티가 만든 상자', 'A hatility box')}</b><small>{tx(ORG_LINE, 'A small studio making little web services anyone can open and use right away.')}</small></span></a>
+            <a className="foot-hat" href={HATILITY_HOME} {...ext}><img src="/hatility.png" alt="" width={30} height={30} /><span><b>{tx('하틸리티가 만든 상자', 'A hatility box')}</b><small>{tx(ORG_LINE, 'A small studio making little web services anyone can open and use right away.')}</small></span></a>
           </div>
           <nav aria-label={tx('둘러보기', 'Browse')}>
             <h2>{tx('둘러보기', 'Browse')}</h2>
