@@ -116,7 +116,7 @@ export const Mobile = forwardRef<MobileHandle, Props>(function Mobile({ theme, l
 
   const sheetOpen = sheet !== null
   return (
-    <Phone width={340} className="mb-phone" dark={theme === 'dark-mode'}>
+    <Phone width={Math.min(340, document.documentElement.clientWidth - 32)} className="mb-phone" dark={theme === 'dark-mode'}>
       <div ref={box} className={`mb pg-theme--${theme}${labels ? ' pg-labels' : ''}`}>
         <header className="mb-bar" data-ui="top-app-bar">
           <button className="mb-icon" data-ui="hamburger-menu" aria-label="메뉴" onClick={() => { setNav(true); saw('hamburger-menu') }}><Menu size={22} /></button>

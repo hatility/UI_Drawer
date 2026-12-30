@@ -71,7 +71,7 @@
 
 /* 새 소식 머리 그림: 창이 오른쪽 · 아래로 흘러 나가요 (corner bleed) */
 .ns .ss-stage { overflow: hidden; --ss-accent: var(--md-primary); --ss-font: var(--font); --ss-canvas: transparent; background: transparent; }
-.ns .ns-win { position: absolute; left: 32px; top: 32px; width: 640px; height: 320px; }
+.ns .ns-win { position: absolute; left: 32px; top: 32px; width: 576px; height: 320px; }
 .ns .ns-app { height: 100%; padding: 16px 24px; background: #f6faf8; font: 400 14px/1.4 var(--ss-font); color: #171d1c; }
 .ns .ns-head { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 0 12px; }
 .ns .ns-head b { font-size: 17px; }
@@ -84,12 +84,9 @@
 .ns .ns-row--old .ss-bar { background: #dbe4e1; }
 .ns .ns-dot { width: 22px; height: 22px; border-radius: 6px; background: var(--md-primary); opacity: 0.85; }
 .ns .ns-row--old .ns-dot { background: #cdd8d5; }
-.ns .ss-stage[data-layout='compact'] .ns-win { left: 16px; top: 16px; width: 380px; height: 320px; }
+.ns .ss-stage[data-layout='compact'] .ns-win { left: 16px; top: 16px; width: 326px; height: 320px; }
 .ns .ss-stage[data-layout='compact'] .ns-app { padding: 14px 16px; }
 .ns .ss-stage[data-layout='compact'] .ns-row span { display: none; }
 .ns .ns-row { will-change: transform; }
 .ns .ns-count { animation: ns-in 0.4s ease both; }
 @keyframes ns-in { from { opacity: 0; } }
-/* 창이 오른쪽 밖으로 흘러 나가는 만큼(32px) 오른쪽 안쪽 여백을 더 줘서 숫자 · ‘새로’가 잘리지 않게 */
-.ns .ns-app { padding-right: 60px; }
-.ns .ss-stage[data-layout='compact'] .ns-app { padding-right: 54px; }

@@ -82,7 +82,7 @@ export function Learn({ onOpen, dex, duel, start }: { onOpen: (id: string) => vo
           <div className="ln-pairs">
             {pairs.slice(0, shown).map((p) => <PairCard key={p.a.id + p.b.id} p={p} onOpen={onOpen} />)}
           </div>
-          {shown < pairs.length && <button className="ln-more" onClick={() => setShown((n) => n + PAGE)}>더보기 ({pairs.length - shown}쌍 남음)</button>}
+          {shown < pairs.length && <button className="more-btn" onClick={() => setShown((n) => n + PAGE)}>더보기 ({pairs.length - shown}쌍 남음)</button>}
         </>
       ) : mode === 'quiz' ? <Quiz pairs={pairs} onOpen={onOpen} /> : mode === 'course' ? <Course onOpen={onOpen} dex={dex} /> : mode === 'fix' ? <Fix onOpen={onOpen} /> : mode === 'misname' ? <Misnames onOpen={onOpen} /> : mode === 'speed' ? <Speed onOpen={onOpen} duel={duel} /> : mode === 'spot' ? <Spot onOpen={onOpen} /> : mode === 'wrong' ? <Wrong onOpen={onOpen} /> : mode === 'reverse' ? <Reverse onOpen={onOpen} /> : <Finder onOpen={onOpen} />}
     </div>
@@ -279,7 +279,7 @@ function Course({ onOpen, dex }: { onOpen: (id: string) => void; dex: Set<string
   const basicDone = basic.filter((id) => dex.has(id)).length
   return (
     <section className="ln-quiz">
-      <div className="ln-build"><div><h3>UI 하나는 이렇게 생겨나요</h3><p>상자를 놓고, 글자를 넣고, 색을 입히고, 마지막에 움직임을 붙여요. 이 순서를 알면 어디를 고쳐 달라고 할지 말로 정확히 전할 수 있어요.</p></div><BuildStage /></div>
+      <div className="ln-build"><div><h2>UI 하나는 이렇게 생겨나요</h2><p>상자를 놓고, 글자를 넣고, 색을 입히고, 마지막에 움직임을 붙여요. 이 순서를 알면 어디를 고쳐 달라고 할지 말로 정확히 전할 수 있어요.</p></div><BuildStage /></div>
       <p className="ln-q">위에서부터 차례로 열어 보세요. 열어 본 카드에는 체크 표시가 남아요.</p>
       {step(`1단계 · 꼭 알아야 할 ${basic.length}장`, basic, false)}
       {step(`2단계 · 헷갈리기 쉬운 ${mid.length}장`, mid, basicDone < basic.length / 2)}
@@ -380,7 +380,7 @@ function Speed({ onOpen, duel }: { onOpen: (id: string) => void; duel: string })
     <section className="ln-quiz">
       <p className="ln-q">{i + 1} / {qs.length} · 남은 시간 <b>{left}초</b> · 점수 {score}</p>
       <div className="ln-speed-bar"><i key={i} style={{ animationDuration: `${SPEED_SEC}s` }} /></div>
-      <div className="ln-find-screen"><div className="ln-find-pv"><Preview id={q.ans.id} /></div></div>
+      <div className="ln-quiz-pv"><Preview id={q.ans.id} size="large" /></div>
       <div className="ln-choices">{q.opts.map((o) => <button key={o.id} onClick={() => answer(o.id)}>{o.ko}</button>)}</div>
       <button className="ln-text" onClick={() => onOpen(q.ans.id)} hidden>{q.ans.ko}</button>
     </section>
@@ -403,7 +403,7 @@ function Spot({ onOpen }: { onOpen: (id: string) => void }) {
       <p className="ln-q">왼쪽과 오른쪽 화면에서 <b>다른 UI 하나</b>를 찾아 눌러 보세요.</p>
       <div className="ln-spot">{[q.a, b].map((list, side) => (
         <div key={side} className="ln-find-screen">{list.map((e, i) => (
-          <button key={e.id + side} className={`ln-find-pv${pick !== null && i === q.diff ? ' hit' : ''}`} disabled={pick !== null} onClick={() => setPick(i)} aria-label={`${side ? '오른쪽' : '왼쪽'} ${i + 1}번`}><em>{'ABC'[i]}</em><Preview id={e.id} /></button>
+          <button key={e.id + side} className={`ln-find-pv${pick !== null && i === q.diff ? ' hit' : ''}`} disabled={pick !== null} onClick={() => setPick(i)} aria-label={`${side ? '오른쪽' : '왼쪽'} ${'ABC'[i]}`}><em>{'ABC'[i]}</em><Preview id={e.id} /></button>
         ))}</div>
       ))}</div>
       {pick !== null && (

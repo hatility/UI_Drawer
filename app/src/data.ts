@@ -11,6 +11,7 @@ export type DrawerId =
   // 주제별 서랍 (src/more/)
   | 'payment' | 'commerce' | 'settings' | 'profile' | 'auth' | 'form-flow' | 'media' | 'chat' | 'social' | 'map' | 'table' | 'editor'
   | 'calendar' | 'a11y' | 'copy' | 'device' | 'game'
+  | 'bank' | 'delivery' | 'promo' | 'ticket' | 'travel' | 'health' | 'smarthome' | 'realty' | 'jobs' | 'gov' | 'weather' | 'sport' | 'email' | 'board' | 'live' | 'push' | 'support' | 'camera' | 'news' | 'edu' | 'work' | 'admin' | 'files' | 'dev' | 'design' | 'error' | 'survey' | 'landing' | 'cursor' | 'symbol' | 'shape' | 'color' | 'spacing' | 'phoneos' | 'desktop' | 'browser' | 'kiosk' | 'voice' | 'xr' | 'kids' // 0.8.0
 
 /** part: UI 부품 서랍 · topic: 주제별 서랍 */
 export type Drawer = { id: DrawerId; label: string; note: string; group: 'part' | 'topic' }
@@ -83,19 +84,60 @@ export const DRAWERS: Drawer[] = [
   { id: 'copy', label: '마이크로카피', note: '화면 속 짧은 글의 이름', group: 'topic' },
   { id: 'device', label: '워치 · TV · 차량', note: '휴대폰 밖 화면의 부품', group: 'topic' },
   { id: 'game', label: '게임 UI', note: '게임 화면에서 자주 보는 것', group: 'topic' },
+  { id: 'bank', label: '은행 · 투자', note: '돈을 보내고, 모으고, 불리는 화면', group: 'topic' },
+  { id: 'delivery', label: '배달 · 호출', note: '시키고, 부르고, 기다리는 화면', group: 'topic' },
+  { id: 'promo', label: '이벤트 · 혜택', note: '모으고, 뽑고, 받는 재미', group: 'topic' },
+  { id: 'ticket', label: '공연 · 예매', note: '자리를 고르고 표를 받는 화면', group: 'topic' },
+  { id: 'travel', label: '여행 · 숙소', note: '떠나기 전부터 돌아올 때까지', group: 'topic' },
+  { id: 'health', label: '건강 · 운동', note: '몸 상태를 재고 챙기는 화면', group: 'topic' },
+  { id: 'smarthome', label: '스마트홈', note: '집 안 기기를 켜고 끄는 화면', group: 'topic' },
+  { id: 'realty', label: '부동산 · 집', note: '집을 찾고 견주는 화면', group: 'topic' },
+  { id: 'jobs', label: '채용 · 이력서', note: '일자리를 찾고 지원하는 화면', group: 'topic' },
+  { id: 'gov', label: '공공 · 민원', note: '서류를 떼고 신청하는 화면', group: 'topic' },
+  { id: 'weather', label: '날씨', note: '하늘과 공기를 알려 주는 화면', group: 'topic' },
+  { id: 'sport', label: '스포츠 · 경기', note: '점수와 기록을 보는 화면', group: 'topic' },
+  { id: 'email', label: '이메일 · 뉴스레터', note: '보내고 받는 편지의 부품', group: 'topic' },
+  { id: 'board', label: '게시판 · 커뮤니티', note: '글을 올리고 답하는 곳의 부품', group: 'topic' },
+  { id: 'live', label: '라이브 방송', note: '실시간 방송 화면에서 보는 것', group: 'topic' },
+  { id: 'push', label: '알림 종류', note: '휴대폰과 시계로 오는 알림', group: 'topic' },
+  { id: 'support', label: '고객센터', note: '묻고 도움받는 화면', group: 'topic' },
+  { id: 'camera', label: '사진 · 카메라', note: '찍고, 고치고, 모으는 화면', group: 'topic' },
+  { id: 'news', label: '뉴스 · 읽기', note: '기사와 책을 읽는 화면', group: 'topic' },
+  { id: 'edu', label: '학습 · 강의', note: '배우고, 외우고, 시험 보는 화면', group: 'topic' },
+  { id: 'work', label: '업무 · 협업', note: '같이 일할 때 쓰는 화면', group: 'topic' },
+  { id: 'admin', label: '관리자 화면', note: '운영하는 사람이 보는 화면의 부품', group: 'topic' },
+  { id: 'files', label: '파일 · 클라우드', note: '파일을 올리고 나누는 화면', group: 'topic' },
+  { id: 'dev', label: '개발 도구', note: '코드를 짜고 고치는 화면', group: 'topic' },
+  { id: 'design', label: '디자인 도구', note: '그리고 맞추는 화면의 부품', group: 'topic' },
+  { id: 'error', label: '오류 · 장애 화면', note: '잘못됐을 때 보여 주는 화면', group: 'topic' },
+  { id: 'survey', label: '설문 · 투표', note: '묻고 답을 모으는 방법', group: 'topic' },
+  { id: 'landing', label: '소개 페이지', note: '제품을 알리는 페이지의 조각', group: 'topic' },
+  { id: 'cursor', label: '마우스 커서', note: '커서 모양마다 다른 뜻', group: 'topic' },
+  { id: 'symbol', label: '기호 이름', note: '키보드 기호를 부르는 말', group: 'topic' },
+  { id: 'shape', label: '모양 이름', note: '화면에 쓰는 도형을 부르는 말', group: 'topic' },
+  { id: 'color', label: '색 고르기', note: '색을 고르고 맞출 때 쓰는 말', group: 'topic' },
+  { id: 'spacing', label: '크기 · 간격', note: '넓이와 사이를 부르는 말', group: 'topic' },
+  { id: 'phoneos', label: '휴대폰 화면', note: '휴대폰에 원래 있는 부품', group: 'topic' },
+  { id: 'desktop', label: '컴퓨터 화면', note: '바탕화면과 창의 부품', group: 'topic' },
+  { id: 'browser', label: '브라우저', note: '인터넷 창에 붙어 있는 것들', group: 'topic' },
+  { id: 'kiosk', label: '키오스크 · 무인기', note: '서서 누르는 큰 화면', group: 'topic' },
+  { id: 'voice', label: '음성 · 스피커', note: '말로 시키고 듣는 방식', group: 'topic' },
+  { id: 'xr', label: 'AR · VR', note: '눈앞 공간에 뜨는 화면', group: 'topic' },
+  { id: 'kids', label: '어린이 · 어르신', note: '더 크고 더 쉽게 만든 화면', group: 'topic' },
 ]
 
-/** 주제별 서랍이 많아져서 사전 화면에서는 네 묶음으로 나눠 보여 줘요 */
+/** 주제별 서랍이 많아져서 사전 화면에서는 묶음으로 나눠 보여 줘요 */
 export const FAMILIES: { label: string; en: string; ids: DrawerId[] }[] = [
-  { label: '쇼핑 · 결제', en: 'Shopping', ids: ['commerce', 'payment', 'price'] },
+  { label: '쇼핑 · 돈', en: 'Shopping & money', ids: ['commerce', 'payment', 'price', 'bank', 'promo', 'delivery', 'ticket'] },
+  { label: '생활', en: 'Everyday life', ids: ['travel', 'health', 'smarthome', 'realty', 'jobs', 'gov', 'weather', 'sport'] },
+  { label: '소통', en: 'Social', ids: ['chat', 'social', 'share', 'email', 'board', 'live', 'push', 'support'] },
+  { label: '콘텐츠', en: 'Content', ids: ['media', 'camera', 'news', 'edu', 'game', 'map'] },
+  { label: '일 · 도구', en: 'Work & tools', ids: ['work', 'editor', 'table', 'admin', 'files', 'dev', 'design', 'calendar'] },
   { label: '계정 · 설정', en: 'Account', ids: ['auth', 'profile', 'settings', 'permission'] },
-  { label: '소통', en: 'Social', ids: ['chat', 'social', 'share'] },
-  { label: '콘텐츠 · 도구', en: 'Content & tools', ids: ['media', 'editor', 'table', 'calendar', 'date', 'map'] },
-  { label: '앱 흐름', en: 'App flows', ids: ['onboarding', 'form-flow', 'search-screen', 'empty', 'done'] },
-  { label: '작은 부품', en: 'Small parts', ids: ['indicator', 'rating', 'list-view', 'chart', 'type', 'button-state'] },
-  { label: '움직임', en: 'Motion', ids: ['transition', 'text-motion', 'scroll'] },
-  { label: '기준 · 방법', en: 'Rules & methods', ids: ['layout', 'a11y', 'copy', 'research'] },
-  { label: '기기 · 게임', en: 'Devices & games', ids: ['device', 'game'] },
+  { label: '앱 흐름', en: 'App flows', ids: ['onboarding', 'form-flow', 'search-screen', 'survey', 'landing', 'empty', 'error', 'done'] },
+  { label: '부품 · 움직임', en: 'Parts & motion', ids: ['indicator', 'rating', 'button-state', 'list-view', 'chart', 'date', 'cursor', 'transition', 'text-motion', 'scroll'] },
+  { label: '기준 · 이름', en: 'Rules & names', ids: ['layout', 'type', 'color', 'shape', 'symbol', 'spacing', 'a11y', 'copy', 'research'] },
+  { label: '기기', en: 'Devices', ids: ['phoneos', 'desktop', 'browser', 'device', 'kiosk', 'voice', 'xr', 'kids'] },
 ]
 
 const BASE: Entry[] = [
@@ -220,7 +262,7 @@ const BASE: Entry[] = [
   { id: 'tag-input', drawer: 'input', ko: '태그 입력', en: 'Tag input', aliases: ['칩 입력', '토큰 필드'], hint: '적고 엔터 치면 칩으로 바뀌는 칸', desc: '단어를 적고 엔터를 누르면 칩으로 바뀌어 칸 안에 쌓여요.', when: ['키워드와 받는 사람 입력'], vs: [{ id: 'chip', diff: '칩은 그 동그란 조각 하나의 이름이에요.' }] },
   { id: 'time-picker', drawer: 'input', ko: '타임 피커', en: 'Time picker', aliases: ['시간 선택'], hint: '돌리거나 눌러서 시 · 분 고르기', desc: '시와 분을 돌림판이나 시계판으로 골라요.', when: ['알람과 예약 시간'], vs: [{ id: 'date-picker', diff: '데이트 피커는 날짜를 골라요.' }] },
   { id: 'color-picker', drawer: 'input', ko: '컬러 피커', en: 'Color picker', hint: '색 판에서 동그라미를 끌어 색 고르기', desc: '색 판과 막대에서 원하는 색을 골라요.', when: ['꾸미기와 디자인 도구'] },
-  { id: 'searchable-select', play: true, drawer: 'input', ko: '콤보박스', en: 'Combobox', aliases: ['검색되는 셀렉트'], hint: '목록을 열고 그 안에서 적어서 찾기', desc: '셀렉트 박스와 입력칸을 합친 것이에요. 적어서 목록을 줄인 뒤 골라요.', when: ['나라와 지역처럼 고를 것이 아주 많을 때'], vs: [{ id: 'select', diff: '셀렉트 박스는 적어서 찾을 수 없어요.' }] },
+  { id: 'searchable-select', play: true, drawer: 'input', ko: '찾아 고르기', en: 'Searchable select', aliases: ['검색되는 셀렉트', '콤보박스'], hint: '목록을 열고 그 안에서 적어서 찾기', desc: '셀렉트 박스와 입력칸을 합친 것이에요. 적어서 목록을 줄인 뒤 골라요.', when: ['나라와 지역처럼 고를 것이 아주 많을 때'], vs: [{ id: 'select', diff: '셀렉트 박스는 적어서 찾을 수 없어요.' }] },
 
   // 이동 구조
   { id: 'top-app-bar', drawer: 'nav', ko: '앱 바', en: 'Top app bar', aliases: ['툴바', '내비게이션 바', '헤더'], hint: '휴대폰 앱 맨 위 제목 줄과 아이콘', desc: '앱 화면 맨 위에 제목과 메뉴, 뒤로, 검색 아이콘이 놓이는 줄이에요.', when: ['모든 앱 화면 위쪽'], vs: [{ id: 'gnb', diff: 'GNB는 웹사이트의 큰 메뉴 줄이에요.' }], play: true },
@@ -608,7 +650,7 @@ const BASE: Entry[] = [
   { id: 'audio-waveform', drawer: 'content', ko: '음성 메시지 파형', en: 'Voice message waveform', hint: '▶ 옆 들쭉날쭉 막대 + 0:12', desc: '음성 메시지를 막대 물결로 보여 주고, 재생하면 들은 만큼 색이 차요.', when: ['채팅 음성 메시지, 팟캐스트'], vs: [{ id: 'voice-input', diff: '음성 입력은 말을 글로 바꿔요.' }], play: true },
   { id: 'image-hotspot', drawer: 'content', ko: '사진 속 상품 태그', en: 'Shoppable image', hint: '사진 위 점을 누르면 상품 이름 · 가격', desc: '사진 속 물건 위에 점을 찍어 두고, 누르면 상품 이름과 가격이 떠요.', when: ['인테리어와 패션 사진'], vs: [{ id: 'hotspot', diff: '핫스팟은 새 기능을 알리는 점이에요.' }] },
   { id: 'map-cluster', play: true, drawer: 'content', ko: '지도 묶음 숫자', en: 'Map cluster', hint: '지도 위 동그라미 안 숫자 ‘24’', desc: '지도에 핀이 많으면 가까운 것끼리 묶어 숫자 동그라미로 보여 주고, 확대하면 풀려요.', when: ['가게, 매물 지도'], vs: [{ id: 'map-pin', diff: '지도 핀은 한 곳을 콕 찍어요.' }] },
-  { id: 'read-receipt', drawer: 'content', ko: '안 읽음 숫자', en: 'Unread count', hint: '말풍선 옆 작은 숫자 1', desc: '보낸 메시지 옆에 아직 안 읽은 사람 수를 작은 숫자로 보여 주고, 읽으면 줄어들어요.', when: ['단체와 1:1 채팅'], vs: [{ id: 'unread-dot', diff: '안 읽음 점은 새 글이 있다는 표시예요.' }], play: true },
+  { id: 'read-receipt', drawer: 'content', ko: '안 읽음 숫자', en: 'Read receipt (unread-by count)', hint: '말풍선 옆 작은 숫자 1', desc: '보낸 메시지 옆에 아직 안 읽은 사람 수를 작은 숫자로 보여 주고, 읽으면 줄어들어요.', when: ['단체와 1:1 채팅'], vs: [{ id: 'unread-dot', diff: '안 읽음 점은 새 글이 있다는 표시예요.' }], play: true },
   { id: 'reply-quote', drawer: 'content', ko: '답장 인용', en: 'Quoted reply', hint: '말풍선 위에 붙은 원래 메시지 조각', desc: '어떤 말에 답하는지 원래 메시지를 작게 붙여서 보내요.', when: ['단체 채팅과 댓글'], vs: [{ id: 'comment-thread', diff: '댓글 스레드는 답이 아래로 들여 쌓여요.' }], play: true },
   { id: 'pinned-message', drawer: 'content', ko: '고정된 메시지', en: 'Pinned message', hint: '채팅방 맨 위 📌 공지 줄', desc: '중요한 메시지를 채팅방 맨 위에 붙여 두어 늦게 온 사람도 보게 해요.', when: ['모임 공지, 단체방'], vs: [{ id: 'banner', diff: '배너는 서비스가 모두에게 알리는 띠예요.' }], play: true },
   { id: 'date-divider', drawer: 'content', ko: '날짜 구분선', en: 'Date divider', hint: '채팅 사이 ‘11월 17일 월요일’ 가운데 줄', desc: '대화가 날을 넘기면 가운데에 날짜를 넣은 줄을 그어 구분해요.', when: ['채팅과 활동 기록'], vs: [{ id: 'divider', diff: '구분선은 내용을 나누는 그냥 선이에요.' }], play: true },
@@ -629,7 +671,7 @@ const BASE: Entry[] = [
   { id: 'pin-icon', drawer: 'icon', ko: '고정 아이콘 (압정)', en: 'Pin icon', hint: '비스듬한 압정', desc: '압정 모양은 ‘맨 위에 고정’이에요. 고정한 대화, 메모, 탭에 붙어요.', when: ['대화방과 메모 고정'], vs: [{ id: 'bookmark-icon', diff: '책갈피는 나중에 보려고 저장해요.' }], play: true },
   { id: 'memory-indicator', drawer: 'ai', ko: '기억했어요 표시', en: 'Memory update', hint: '답 위 ‘기억함: 우유를 못 먹어요’', desc: 'AI가 대화에서 나에 대해 기억해 둔 것이 생기면 작게 알려 주고, 지울 수 있게 해요.', when: ['개인 맞춤 AI 비서'], vs: [{ id: 'tool-call', diff: '도구 사용 표시는 AI가 한 일을 보여 줘요.' }] },
   { id: 'branch-navigator', drawer: 'ai', ko: '답 넘겨 보기', en: 'Response versions', hint: '답 아래 ‘‹ 2 / 3 ›’', desc: '다시 만들거나 질문을 고치면 답이 여러 개 생기고, 화살표로 넘겨 비교해요.', when: ['AI 답을 다시 만든 뒤'], vs: [{ id: 'regenerate', diff: '다시 만들기는 새 답을 만드는 버튼이에요.' }] },
-  { id: 'edit-prompt', drawer: 'ai', ko: '질문 고치기', en: 'Edit message', hint: '보낸 질문이 다시 칸으로 바뀜', desc: '이미 보낸 질문을 고쳐 다시 보내면 그 뒤 답이 새로 만들어져요.', when: ['질문을 잘못 썼을 때'], vs: [{ id: 'branch-navigator', diff: '고친 뒤 생긴 답들을 넘겨 봐요.' }] },
+  { id: 'edit-prompt', drawer: 'ai', ko: '질문 고치기', en: 'Edit prompt', hint: '보낸 질문이 다시 칸으로 바뀜', desc: '이미 보낸 질문을 고쳐 다시 보내면 그 뒤 답이 새로 만들어져요.', when: ['질문을 잘못 썼을 때'], vs: [{ id: 'branch-navigator', diff: '고친 뒤 생긴 답들을 넘겨 봐요.' }] },
   { id: 'context-meter', drawer: 'ai', ko: '남은 대화 길이', en: 'Context meter', hint: '입력창 옆 작은 원이 차오름', desc: 'AI가 한 대화에서 기억할 수 있는 길이 중 얼마나 썼는지 작은 원으로 보여 줘요.', when: ['긴 대화와 큰 파일을 넣을 때'], vs: [{ id: 'progress-circular', diff: '원형 진행 표시와 같은 모양이에요.' }] },
   { id: 'ai-disclaimer', drawer: 'ai', ko: 'AI 안내 문구', en: 'AI disclaimer', hint: '입력창 아래 ‘AI는 실수할 수 있어요’', desc: 'AI 답이 틀릴 수 있다는 걸 입력창 아래에 작고 흐리게 늘 적어 둬요.', when: ['모든 AI 대화 화면'], vs: [{ id: 'ai-summary', diff: '요약 카드에도 같은 문구를 붙여요.' }] },
   { id: 'reasoning-toggle', drawer: 'ai', ko: '깊게 생각 켜기', en: 'Reasoning toggle', hint: '입력창 아래 ‘깊게 생각’ 버튼', desc: '어려운 질문엔 시간을 더 들여 생각하게 하는 켜고 끄는 버튼이에요.', when: ['수학, 코딩, 복잡한 계획'], vs: [{ id: 'model-picker', diff: '모델 고르기는 AI 자체를 바꿔요.' }] },
@@ -672,7 +714,7 @@ const BASE: Entry[] = [
   { id: 'shelf', drawer: 'list-view', ko: '가로 줄 목록 (선반)', en: 'Shelf', hint: '제목 아래 옆으로 넘기는 포스터 줄이 층층이', desc: '주제마다 한 줄씩, 옆으로 넘기는 포스터 줄을 층층이 쌓아요. 영상과 음악 앱에서 자주 봐요.', when: ['영상, 음악, 쇼핑 홈'], vs: [{ id: 'horizontal-scroll', diff: '가로 스크롤은 넘기는 동작 자체예요.' }] },
   { id: 'contribution-graph', drawer: 'chart', ko: '잔디 그래프', en: 'Contribution graph', hint: '작은 네모가 진하고 연하게 깔린 달력', desc: '날마다 한 양을 작은 칸의 진하기로 칠해서 꾸준함을 한눈에 보여 줘요.', when: ['공부, 운동, 작업 기록'], vs: [{ id: 'heatmap-chart', diff: '히트맵은 두 기준의 표를 색으로 칠해요.' }] },
   { id: 'treemap', drawer: 'chart', ko: '트리맵', en: 'Treemap', hint: '크기 다른 네모가 꽉 채운 판', desc: '전체를 네모 하나로 놓고, 몫이 큰 것일수록 큰 네모로 나눠 채워요.', when: ['예산과 저장 공간과 매출 비중'], vs: [{ id: 'pie-chart', diff: '파이 차트는 같은 몫을 원으로 나눠요.' }] },
-  { id: 'sankey', drawer: 'chart', ko: '생키 다이어그램', en: 'Sankey diagram', hint: '굵기가 다른 띠가 갈라지며 흐름', desc: '양이 어디서 어디로 흘러가는지 띠의 굵기로 보여 줘요. 돈과 방문자 흐름에 써요.', when: ['수입과 지출 흐름과 방문 경로'], vs: [{ id: 'funnel', diff: '깔때기는 단계마다 줄어드는 것만 보여 줘요.' }] },
+  { id: 'sankey', drawer: 'chart', ko: '생키 다이어그램', en: 'Sankey diagram', hint: '굵기가 다른 띠가 갈라지며 흐름', desc: '양이 어디서 어디로 흘러가는지 띠의 굵기로 보여 줘요. 돈과 방문자 흐름에 써요.', when: ['수입과 지출 흐름과 방문 경로'], vs: [{ id: 'funnel-chart', diff: '깔때기 그래프는 단계마다 줄어드는 것만 보여 줘요.' }] },
   { id: 'scatter-plot', drawer: 'chart', ko: '산점도', en: 'Scatter plot', hint: '점이 흩뿌려진 가로 · 세로 축 판', desc: '두 숫자 사이의 관계(가격과 판매량 등)를 점의 위치로 보여 줘요.', when: ['두 값이 같이 움직이는지 볼 때'], vs: [{ id: 'line-chart', diff: '선 그래프는 시간에 따른 변화예요.' }] },
   { id: 'candlestick', drawer: 'chart', ko: '캔들 차트', en: 'Candlestick chart', hint: '빨강 · 파랑 막대에 위아래 꼬리', desc: '하루 동안의 시작, 끝, 최고, 최저 값을 막대와 꼬리 하나로 그려요. 주식 화면에서 봐요.', when: ['주식과 코인 시세'], vs: [{ id: 'bar-chart', diff: '막대 그래프는 값 하나를 높이로 그려요.' }] },
   { id: 'stacked-bar', drawer: 'chart', ko: '누적 막대 그래프', en: 'Stacked bar chart', hint: '막대 하나에 색 층이 쌓임', desc: '막대 하나를 여러 색 층으로 나눠 전체와 각 몫을 함께 보여 줘요.', when: ['달마다 항목별 지출'], vs: [{ id: 'bar-chart', diff: '막대 그래프는 막대마다 값이 하나예요.' }] },
@@ -745,7 +787,7 @@ const BASE: Entry[] = [
   { id: 'edit-icon', drawer: 'icon', ko: '연필 아이콘', en: 'Edit icon', hint: '이름 옆 작은 연필', desc: '연필은 ‘고치기’예요. 누르면 그 자리에서 편집이 시작돼요.', when: ['프로필, 글, 설정'], vs: [{ id: 'inline-edit', diff: '제자리 편집은 연필을 누른 뒤의 모습이에요.' }] },
   { id: 'logout-icon', drawer: 'icon', ko: '로그아웃 아이콘', en: 'Log out icon', hint: '문 + 밖으로 나가는 화살표', desc: '문 밖으로 나가는 화살표는 ‘로그아웃’이에요.', when: ['계정 메뉴와 설정 맨 아래'], vs: [{ id: 'account-menu', diff: '계정 메뉴 안에 자주 있어요.' }] },
   { id: 'prompt-template', drawer: 'ai', ko: '프롬프트 템플릿', en: 'Prompt templates', hint: '‘메일 쓰기 · 요약하기’ 빈칸 카드', desc: '자주 쓰는 질문을 빈칸이 있는 카드로 준비해 두고 골라 쓰게 해요.', when: ['AI 첫 화면'], vs: [{ id: 'suggestion-chips', diff: '추천 질문은 대화 중에 이어서 물을 것을 보여 줘요.' }] },
-  { id: 'agent-handoff', drawer: 'ai', ko: '상담원 연결', en: 'Human handoff', hint: '‘상담원 연결 중’ + 사람이 들어옴', desc: 'AI가 풀기 어려운 문제는 사람 상담원에게 대화를 넘기고, 넘겼다는 걸 분명히 알려요.', when: ['고객센터 챗봇'], vs: [{ id: 'approval-request', diff: '실행 허락 묻기는 AI가 할 일을 사람에게 묻는 것이에요.' }] },
+  { id: 'agent-handoff', drawer: 'ai', ko: '사람에게 넘기기', en: 'Human handoff', aliases: ['상담원 연결'], hint: '‘상담원 연결 중’ + 사람이 들어옴', desc: 'AI가 풀기 어려운 문제는 사람 상담원에게 대화를 넘기고, 넘겼다는 걸 분명히 알려요.', when: ['고객센터 챗봇'], vs: [{ id: 'approval-request', diff: '실행 허락 묻기는 AI가 할 일을 사람에게 묻는 것이에요.' }] },
   { id: 'creativity-slider', drawer: 'ai', ko: '창의성 조절', en: 'Creativity slider', hint: '‘정확하게 ←→ 창의적으로’ 막대', desc: 'AI 답이 얼마나 정해진 대로 할지, 얼마나 자유롭게 할지를 막대로 조절해요.', when: ['글쓰기 AI, 그림 AI'], vs: [{ id: 'reasoning-toggle', diff: '깊게 생각은 시간을 더 쓰는 것이에요.' }] },
   { id: 'answer-compare', drawer: 'ai', ko: '두 답 비교', en: 'Answer comparison', hint: '답 두 개 나란히 + ‘이게 더 나아요’', desc: 'AI가 답을 두 개 보여 주고 더 나은 쪽을 고르게 해요. 고른 결과는 AI를 더 좋게 만드는 데 쓰여요.', when: ['AI 품질 개선'], vs: [{ id: 'branch-navigator', diff: '답 넘겨 보기는 한 번에 하나씩 봐요.' }] },
   { id: 'ai-badge', drawer: 'ai', ko: 'AI 생성 표시', en: 'AI-generated label', hint: '그림 구석 ‘AI로 만들었어요’', desc: 'AI가 만든 그림과 글이라는 걸 작은 표시로 밝혀서 사람이 만든 것과 헷갈리지 않게 해요.', when: ['생성 이미지, 자동 요약'], vs: [{ id: 'ai-disclaimer', diff: 'AI 안내 문구는 틀릴 수 있다는 경고예요.' }] },
@@ -789,7 +831,7 @@ const BASE: Entry[] = [
   { id: 'invite-code', drawer: 'onboarding', ko: '초대 코드 입력', en: 'Invite code', hint: '칸 여섯 개에 ‘MONG__’', desc: '초대받은 사람만 가입할 수 있게 받은 초대 코드를 입력하게 해요.', when: ['초대제 서비스와 베타'], vs: [{ id: 'otp-input', diff: '인증번호 칸은 문자로 받은 숫자예요.' }] },
   { id: 'calendar-agenda', drawer: 'date', ko: '일정 목록 보기', en: 'Agenda view', hint: '날짜별로 일정이 줄줄이', desc: '달력 칸 대신 날짜별 일정을 목록으로 늘어놓아 앞으로 할 일을 한눈에 보게 해요.', when: ['일정과 예약 앱'], vs: [{ id: 'calendar-view', diff: '캘린더는 달력 칸에 보여 줘요.' }], play: true },
   { id: 'recurrence-picker', drawer: 'date', ko: '반복 설정', en: 'Recurrence picker', hint: '‘매주 월 · 수’ 요일 동그라미', desc: '일정이 매일, 매주, 매달 되풀이되게 정하고 요일을 동그라미로 골라요.', when: ['알람과 정기 결제와 일정'], vs: [{ id: 'date-picker', diff: '데이트 피커는 하루를 골라요.' }], play: true },
-  { id: 'timezone-picker', drawer: 'date', ko: '시간대 표시', en: 'Time zone', hint: '‘서울 오후 2시 · 뉴욕 오전 0시’', desc: '다른 나라 사람과 일정을 잡을 때 시간대마다 몇 시인지 함께 보여 줘요.', when: ['해외 회의와 항공권'], vs: [{ id: 'time-picker', diff: '타임 피커는 시각을 고르는 칸이에요.' }], play: true },
+  { id: 'timezone-picker', drawer: 'date', ko: '시간대 함께 보기', en: 'Time zone comparison', hint: '‘서울 오후 2시 · 뉴욕 오전 0시’', desc: '다른 나라 사람과 일정을 잡을 때 시간대마다 몇 시인지 함께 보여 줘요.', when: ['해외 회의와 항공권'], vs: [{ id: 'time-picker', diff: '타임 피커는 시각을 고르는 칸이에요.' }], play: true },
   { id: 'expandable-row', drawer: 'list-view', ko: '펼치는 줄', en: 'Expandable row', hint: '줄 끝 ⌄ 누르면 아래로 상세', desc: '표와 목록의 한 줄을 누르면 그 아래로 자세한 내용이 펼쳐져요.', when: ['주문 내역과 관리자 표'], vs: [{ id: 'accordion', diff: '아코디언은 제목 묶음을 펼쳐요.' }] },
   { id: 'bulk-action-bar', drawer: 'list-view', ko: '여러 개 고른 뒤 동작 막대', en: 'Bulk action bar', hint: '체크하면 아래에 ‘3개 선택 · 이동 · 삭제’', desc: '목록에서 여러 개를 고르면 고른 개수와 할 수 있는 일이 막대로 나타나요.', when: ['메일함, 사진, 파일 목록'], vs: [{ id: 'floating-toolbar', diff: '떠 있는 툴바는 글자 서식 도구예요.' }] },
   { id: 'gantt', drawer: 'chart', ko: '간트 차트', en: 'Gantt chart', hint: '날짜 줄 위 길이 다른 일정 막대', desc: '할 일마다 시작과 끝을 가로 막대로 그려 일정이 어떻게 겹치는지 보여 줘요.', when: ['프로젝트 일정'], vs: [{ id: 'timeline', diff: '타임라인은 일어난 순서를 늘어놓아요.' }] },
@@ -933,7 +975,7 @@ const BASE: Entry[] = [
   { id: 'update-available', drawer: 'feedback', ko: '새 버전 알림', en: 'Update available', hint: '‘새 버전이 있어요 · 새로고침’ 띠', desc: '앱과 사이트에 새 버전이 나오면 알려 주고 바로 새로고침하게 해요.', when: ['웹 앱과 설치한 앱'], vs: [{ id: 'whats-new', diff: '새 기능 소개 창은 업데이트 뒤에 보여 줘요.' }] },
   { id: 'segmented-progress', play: true, drawer: 'loading', ko: '나뉜 진행 막대', en: 'Segmented progress', hint: '칸으로 나뉜 막대 ‘3 / 5’', desc: '전체를 몇 칸으로 나눠 몇 번째까지 했는지 보여 줘요.', when: ['가입 단계, 스토리, 설문'], vs: [{ id: 'progress', diff: '진행 표시는 한 줄로 이어져 있어요.' }] },
   { id: 'time-remaining', drawer: 'loading', ko: '남은 시간 예측', en: 'Time remaining', hint: '‘약 2분 남음’', desc: '지금 속도로 보면 얼마나 남았는지 짐작해서 글로 알려 줘요.', when: ['설치, 내려받기, 변환'], vs: [{ id: 'progress', diff: '진행 표시에 함께 붙어요.' }] },
-  { id: 'combobox', drawer: 'input', ko: '콤보박스', en: 'Combobox', hint: '고르거나 직접 쓰는 칸 + ⌄', desc: '목록에서 고를 수도 있고, 없으면 직접 적을 수도 있는 칸이에요.', when: ['직업, 학교, 도시 입력'], vs: [{ id: 'select', diff: '셀렉트 박스는 목록에서만 골라요.' }, { id: 'autocomplete', diff: '자동완성은 적는 대로 후보를 보여 줘요.' }] },
+  { id: 'combobox', drawer: 'input', ko: '콤보박스', en: 'Combobox', hint: '고르거나 직접 쓰는 칸 + ⌄', desc: '목록에서 고를 수도 있고, 없으면 직접 적을 수도 있는 칸이에요.', when: ['직업, 학교, 도시 입력'], vs: [{ id: 'select', diff: '셀렉트 박스는 목록에서만 골라요.' }, { id: 'searchable-select', diff: '찾아 고르기는 목록에 있는 것만 고를 수 있어요.' }, { id: 'autocomplete', diff: '자동완성은 적는 대로 후보를 보여 줘요.' }] },
   { id: 'min-max-input', drawer: 'input', ko: '최소 ~ 최대 칸', en: 'Min–max input', hint: '‘1만 원 ~ 5만 원’ 두 칸', desc: '범위를 시작과 끝 두 칸에 숫자로 적어요. 범위 슬라이더와 함께 쓰기도 해요.', when: ['가격 필터와 기간'], vs: [{ id: 'range-slider', diff: '범위 슬라이더는 손잡이로 골라요.' }] },
   { id: 'split-input', drawer: 'input', ko: '나뉜 입력 칸', en: 'Split input', hint: '주민번호 ‘900101 - 1●●●●●●’', desc: '하나의 값을 정해진 덩어리 칸으로 나눠 적게 해요. 다 채우면 다음 칸으로 넘어가요.', when: ['주민번호와 카드 유효기간'], vs: [{ id: 'otp-input', diff: '인증번호 칸은 숫자마다 칸이 나뉘어요.' }] },
   { id: 'settings-list', drawer: 'input', ko: '설정 목록', en: 'Settings list', hint: '줄마다 이름 · 설명 · 스위치', desc: '설정 항목을 줄마다 이름과 짧은 설명과 스위치로 늘어놓아요.', when: ['앱 설정 화면'], vs: [{ id: 'toggle', diff: '토글 스위치 하나의 이름이에요.' }], play: true },
@@ -1064,7 +1106,7 @@ export const ALSO: Partial<Record<DrawerId, string[]>> = {
   onboarding: ['splash', 'coachmark', 'permission-prompt', 'social-login', 'page-dots'],
   date: ['date-picker', 'time-picker', 'calendar-view'],
   'list-view': ['list-item', 'card', 'table', 'masonry', 'carousel', 'infinite-scroll', 'pagination', 'load-more'],
-  chart: ['chart', 'stat-card', 'progress-circular'],
+  chart: ['chart', 'stat-card', 'progress-circular', 'funnel-chart'],
   type: ['truncation', 'blockquote'],
   'search-screen': ['search-bar', 'autocomplete', 'no-results', 'chip', 'empty-state'],
   permission: ['permission-prompt', 'cookie-banner'],
@@ -1073,7 +1115,8 @@ export const ALSO: Partial<Record<DrawerId, string[]>> = {
 }
 
 /** 이 서랍에 들어 있는 카드 (원래 서랍 + 주제로 함께 보여 주는 카드) */
-export const inDrawer = (d: DrawerId) => [...ENTRIES.filter((e) => e.drawer === d), ...(ALSO[d] ?? []).map((id) => byId.get(id)!)]
+const BY_DRAWER = new Map<DrawerId, Entry[]>(DRAWERS.map((d) => [d.id, [...ENTRIES.filter((e) => e.drawer === d.id), ...(ALSO[d.id] ?? []).map((id) => byId.get(id)!)]]))
+export const inDrawer = (d: DrawerId) => BY_DRAWER.get(d)!
 
 // ─── 찾기 ───
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'

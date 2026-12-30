@@ -78,7 +78,7 @@
 .hs .hs-rest { position: absolute; left: 300px; top: 250px; width: 1px; height: 1px; }
 
 /* 휴대폰용 디자인: 창은 두 칸 카드로, 시트는 창 오른쪽 아래에 걸쳐요 */
-.hs .ss-stage[data-layout='compact'] .hs-win { left: 20px; width: 420px; height: 420px; }
+.hs .ss-stage[data-layout='compact'] .hs-win { left: 16px; width: 326px; height: 420px; }
 .hs .ss-stage[data-layout='compact'] .hs-grid { grid-template-columns: repeat(2, 1fr); padding: 4px 14px; }
 .hs .ss-stage[data-layout='compact'] .hs-bar { padding: 0 22px; }
 .hs .ss-stage[data-layout='compact'] .hs-bar .ss-bar:first-of-type { width: 64px !important; }

@@ -56,14 +56,6 @@
 .hm-sec h2 small { margin-left: 8px; font: 400 14px/20px var(--font); color: var(--md-on-surface-variant); }
 .hm-drawers + .hm-drawers { margin-top: 24px; }
 .hm-drawers h3 { margin: 0 0 10px; font: 500 14px/20px var(--font); color: var(--md-primary); }
-.dtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-.dtile { display: grid; grid-template-rows: 120px auto auto auto; padding-bottom: 14px; border-radius: var(--md-shape-m); background: var(--md-surface-container-low); overflow: hidden; transition: box-shadow 0.2s var(--md-ease); }
-.dtile:hover { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15); }
-.dtile-pv { display: grid; justify-items: center; overflow: hidden; }
-.dtile-pv .pv.ss-stage { flex: none; width: 236px; height: 152px; zoom: 0.79; }
-.dtile b { padding: 10px 14px 0; font: 500 16px/24px var(--font); }
-.dtile small { padding: 0 14px; color: var(--md-on-surface-variant); }
-.dtile em { padding: 4px 14px 0; font: 500 12px/16px var(--font); font-style: normal; color: var(--md-primary); }
 
 @media (max-width: 1099px) {
   .hh { grid-template-columns: 1fr; padding: 32px 24px 0; }
@@ -82,12 +74,6 @@
   .today-pv { height: 180px; }
   .today-opts { grid-template-columns: 1fr; }
   .badges { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .dtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .dtile { grid-template-rows: 96px auto auto auto; }
-  .dtile-pv .pv.ss-stage { zoom: 0.63; }
-  .dtile b { padding: 8px 12px 0; font-size: 15px; }
-  .dtile small { display: none; }
-  .dtile em { padding: 2px 12px 0; }
   .hm-sec h2 small { display: block; margin: 2px 0 0; }
 }
 .hm-suggest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; border-radius: var(--md-shape-xl); background: var(--md-secondary-container); color: var(--md-on-secondary-container); }

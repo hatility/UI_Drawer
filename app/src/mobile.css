@@ -102,6 +102,8 @@
 .pg-mobile-hints { display: grid; gap: 4px; width: 200px; padding-top: 24px; }
 .pg-mobile-hints p { margin: 0 0 8px 12px; font: 500 14px/20px var(--font); color: var(--md-primary); }
 .pg-mobile-hints button { height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: none; text-align: left; font: 500 14px/20px var(--font); color: var(--md-on-surface-variant); cursor: pointer; }
+.pg-mobile-hints .more { display: none; color: var(--md-primary); }
+@media (max-width: 699px) { .pg-mobile-hints:not(.open) .more { display: block; } }
 .pg-mobile-hints button:hover { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 
 @keyframes mb-burst { 0% { scale: 0.3; opacity: 0; } 30% { scale: 1.15; opacity: 1; } 70% { scale: 1; opacity: 1; } 100% { scale: 1; opacity: 0; } }

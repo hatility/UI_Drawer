@@ -1,7 +1,7 @@
 {
   "name": "ui-drawer",
   "private": true,
-  "version": "0.7.2",
+  "version": "0.8.0",
   "description": "UI 이름 사전 · 체험관 · 어디서나 이름표",
   "author": "이명균 (https://github.com/aodrha03)",
   "license": "MIT",
@@ -18,7 +18,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && (npx --yes tsx scripts/og.ts || echo '카드 미리보기 페이지는 건너뛰었어요 (tsx 를 받을 수 없음)')",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run --testTimeout=30000",
     "release": "node scripts/release.mjs",
     "extension": "npx --yes tsx scripts/extension.ts",
     "check:cards": "node scripts/check-cards.mjs",

@@ -92,6 +92,7 @@ export function Playground({ onOpen, onSee, show, showKey }: { onOpen: (id: stri
   // ─── 사이트 상태 ───
   const [banner, setBanner] = useState(true)
   const [slide, setSlide] = useState(0)
+  const [hints, setHints] = useState(false)
   const [cat, setCat] = useState<Cat>('빵')
   const [loading, setLoading] = useState(false)
   const [tags, setTags] = useState<string[]>([])
@@ -382,7 +383,7 @@ export function Playground({ onOpen, onSee, show, showKey }: { onOpen: (id: stri
       </div>
       {device === 'mobile' && (
         <div className="pg-mobile pg-stage ss-stage">
-          <div className="pg-mobile-hints"><p>해 볼 것</p>{MOBILE_HINTS.map(([id, t]) => <button key={id} onClick={() => mobile.current?.demo(id)}>{t}</button>)}</div>
+          <div className={`pg-mobile-hints${hints ? ' open' : ''}`}><p>해 볼 것</p>{MOBILE_HINTS.map(([id, t]) => <button key={id} onClick={() => mobile.current?.demo(id)}>{t}</button>)}<button className="more" onClick={() => setHints(true)}>더 보기</button></div>
           <Mobile ref={mobile} theme={theme} labels={labels} onOpen={onOpen} saw={saw} />
         </div>
       )}
@@ -448,7 +449,7 @@ export function Playground({ onOpen, onSee, show, showKey }: { onOpen: (id: stri
                 </div>
               </header>
 
-              <main className="pg-main">
+              <div className="pg-main">
                 <div className="pg-crumb" data-ui="breadcrumb">
                   <button onClick={() => { setTerm(''); setCat('빵') }}>홈</button><ChevronRight size={12} />
                   <button onClick={() => setTerm('')}>{term ? '검색' : cat}</button><ChevronRight size={12} />
@@ -594,7 +595,7 @@ export function Playground({ onOpen, onSee, show, showKey }: { onOpen: (id: stri
                   </form>
                 </section>
                 <footer className="pg-foot">몽글 베이커리는 UI Drawer 체험관을 위한 가상의 가게예요. 실제로 주문 · 결제되지 않아요.</footer>
-              </main>
+              </div>
             </div>
 
             {/* 플로팅 버튼 */}

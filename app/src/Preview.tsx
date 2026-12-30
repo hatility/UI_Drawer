@@ -7,6 +7,7 @@ import { MOTION } from './motion'
 import { byId } from './data'
 import { scene, PIC_MOTION } from './PreviewMore'
 import './preview.css'
+import './scenes.css' // preview.css 뒤에 와야 장면 쪽 글자색이 이겨요
 
 const Lines = ({ n = 3, w = [80, 64, 72, 56] }: { n?: number; w?: number[] }) => (
   <div className="pv-lines">{Array.from({ length: n }, (_, i) => <Bar key={i} w={`${w[i % w.length]}%`} h={5} tone={3} />)}</div>
@@ -713,7 +714,7 @@ function body(id: string): ReactNode {
     case 'voice-transcript': return <div className="pv-form"><span className="pz-rec-dot">● 듣는 중 0:12</span><p className="pz-trans">내일 오후 두 시에 성수점에서 만나기로 했어요<i className="pv-caret" /></p></div>
     case 'deep-research': return <div className="pv-form"><b>빵값이 오른 이유 조사 중</b><span className="pv-progress"><i /></span><div className="pv-row2 py-wrap">{['통계청', '뉴스', '논문', '+15'].map((t) => <span key={t} className="pv-chip pv-chip--sm">{t}</span>)}</div></div>
     case 'ai-overview': return <Screen head={false}><div className="pv-head"><span>⌕ 소금빵 칼로리</span></div><div className="pz-aio"><small>◇ AI 요약</small><Bar w="90%" h={4} tone={3} /><Bar w="70%" h={4} tone={3} /><span className="pv-chip pv-chip--sm">출처 3</span></div></Screen>
-    case 'computer-use': return <Screen><Lines /><span className="pz-aicur"><i />AI</span><span className="pz-aibar">◇ 예약 칸을 채우는 중 · <u>멈추기</u></span></Screen>
+    case 'computer-use': return <Screen><Lines /><span className="pz-aicur"><i /></span><span className="pz-aibar">◇ 예약 칸을 채우는 중 · <u>멈추기</u></span></Screen>
     case 'translate-toggle': return <div className="pv-form"><span className="pv-chip pv-chip--sm px-on">文A 번역됨 · 원문 보기</span><span className="pv-bubble">이 빵 정말 맛있어요!</span><small>원문: This bread is amazing!</small></div>
     case 'rating-nag': return <Screen className="pv-dim"><Lines /><div className="pv-modal pv-pop"><b>별 5개 주실 거죠? 🥺</b><span className="py-star">★★★★★</span><small>나중에 (또 물어볼게요)</small></div></Screen>
     case 'fine-print': return <div className="pv-center pv-col pz-fine"><b>첫 달 무료!</b><span className="pv-btn">지금 시작</span><small>* 2개월째부터 월 29,900원 자동 결제되며 해지는 고객센터 전화로만 가능합니다</small></div>
@@ -888,8 +889,10 @@ function body(id: string): ReactNode {
 
 export function Preview({ id, size = 'card' }: { id: string; size?: 'card' | 'large' }) {
   return (
-    <div className={`pv ss-stage pv--${size}`} data-pv={id} data-m={MOTION[id] ?? (byId.get(id)?.pic && PIC_MOTION[byId.get(id)!.pic!.k])} aria-hidden="true">
-      {body(id)}
+    <div className={`pv-fit pv-fit--${size}`}>
+      <div className={`pv ss-stage pv--${size}`} data-pv={id} data-m={MOTION[id] ?? (byId.get(id)?.pic && PIC_MOTION[byId.get(id)!.pic!.k])} aria-hidden="true">
+        {body(id)}
+      </div>
     </div>
   )
 }

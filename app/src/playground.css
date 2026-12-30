@@ -384,7 +384,7 @@
   .pg-avatar, .pg-bento-wrap { display: none; }
   .pg-main { padding: 10px 14px 32px; gap: 16px; }
   .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .pg-slide { padding: 0 44px; }
+  .pg-slide { padding: 0 64px; }
   .pg-slide [data-h="2"] { font-size: 22px; line-height: 28px; }
   .pg-hero-art { display: none; }
   .pg-tools { gap: 10px; }
@@ -404,9 +404,11 @@
 }
 @media (max-width: 699px) {
   .pg-mobile { flex-direction: column; align-items: center; gap: 12px; }
-  .pg-mobile-hints { display: flex; flex-wrap: nowrap; width: 100%; padding: 0; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+  /* 휴대폰: 세 개만 보여 주고 나머지는 ‘더 보기’ 로 펼쳐요 (옆으로 밀지 않게) */
+  .pg-mobile-hints { display: flex; flex-wrap: wrap; width: 100%; padding: 0; gap: 6px; }
+  .pg-mobile-hints:not(.open) button:nth-of-type(n + 4):not(.more) { display: none; }
   .pg-mobile-hints p { display: none; }
-  .pg-mobile-hints button { flex: none; height: 32px; box-shadow: inset 0 0 0 1px var(--md-outline-variant); }
+  .pg-mobile-hints button { flex: none; height: 36px; box-shadow: inset 0 0 0 1px var(--md-outline-variant); }
 }
 
 /* 미션 모드 */
@@ -492,4 +494,6 @@
 .pg-uilist summary::-webkit-details-marker { display: none; }
 .pg-uilist[open] summary { background: var(--md-secondary-container); color: var(--md-on-secondary-container); box-shadow: none; }
 .pg-uilist-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 70; display: flex; flex-wrap: wrap; gap: 6px; width: min(560px, calc(100vw - 32px)); max-height: 50vh; padding: 12px; overflow: auto; border-radius: 16px; background: var(--md-surface-container-lowest); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
-@media (max-width: 839px) { .pg-uilist-pop { left: 0; right: auto; } }
+@media (max-width: 839px) { .pg-bar { position: relative; } .pg-uilist { position: static; } .pg-uilist-pop { left: 0; right: 0; width: auto; } }
+/* 닫힌 메뉴가 좁은 휴대폰에서 화면 폭을 늘리지 않게 */
+:is(.pg-more, .pg-uilist):not([open]) > div { display: none; }

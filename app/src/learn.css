@@ -17,15 +17,17 @@
 
 /* 비교 카드 */
 .ln-pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 16px; margin-top: 24px; }
-.ln-pair { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; border-radius: var(--md-shape-l); background: var(--md-surface-container-low); }
+.ln-pair { container: pair / inline-size; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; border-radius: var(--md-shape-l); background: var(--md-surface-container-low); }
 .ln-side { position: relative; overflow: hidden; display: grid; align-content: start; gap: 2px; padding: 0 0 12px; border-radius: var(--md-shape-m); background: var(--md-surface); text-align: left; }
 .ln-side::after { content: ''; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
 .ln-side:hover::after { opacity: 0.06; }
-.ln-pv { height: 130px; overflow: hidden; border-radius: var(--md-shape-m) var(--md-shape-m) 0 0; }
+.ln-pv { overflow: hidden; border-radius: var(--md-shape-m) var(--md-shape-m) 0 0; }
 .ln-side > b { padding: 10px 12px 0; font: 500 16px/24px var(--font); }
 .ln-side > span { padding: 0 12px; font: 400 13px/19px var(--font); color: var(--md-on-surface-variant); }
-.ln-vs { position: absolute; left: 50%; top: 73px; translate: -50% -50%; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); font: 700 12px/1 var(--font); box-shadow: 0 0 0 4px var(--md-surface-container-low); }
-.ln-more { display: block; margin: 24px auto 0; height: 40px; padding: 0 24px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--md-outline); font: 500 14px/20px var(--font); color: var(--md-primary); }
+.ln-vs { position: absolute; left: 50%; top: 78px; translate: -50% -50%; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); font: 700 12px/1 var(--font); box-shadow: 0 0 0 4px var(--md-surface-container-low); }
+/* 그림 높이의 가운데: 그림이 줄거나 커지면 같이 옮겨요 */
+@container pair (max-width: 380px) { .ln-vs { top: 58px; } }
+@container pair (min-width: 688px) { .ln-vs { top: 114px; } }
 
 /* 퀴즈 */
 .ln-quiz { max-width: 680px; margin: 24px auto 0; display: grid; gap: 16px; }
@@ -92,9 +94,7 @@
   .ln-head { align-items: stretch; }
   .ln-modes { align-self: flex-start; }
   .ln-pair { gap: 6px; padding: 6px; }
-  .ln-pv { height: 104px; display: grid; justify-items: center; background: var(--md-surface-container); }
-  .ln-pv .pv.ss-stage { flex: none; width: 236px; height: 152px; zoom: 0.68; }
-  .ln-vs { top: 58px; width: 28px; height: 28px; font-size: 11px; }
+  .ln-vs { width: 28px; height: 28px; font-size: 11px; }
   .ln-side > b { padding: 8px 10px 0; font-size: 15px; }
   .ln-side > span { padding: 0 10px; font-size: 12px; line-height: 17px; }
   .ln-quiz-pv { height: 210px; }
@@ -105,14 +105,14 @@
 /* 화면 속 UI 찾기 */
 .ln-find .ln-q { margin: 0; font: 400 18px/26px var(--font); }
 .ln-find-screen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; border-radius: var(--md-shape-l); background: var(--md-surface-container); }
-.ln-find-pv { position: relative; display: grid; justify-items: center; height: 120px; overflow: hidden; border-radius: var(--md-shape-m); background: var(--md-surface-container-low); }
-.ln-find-pv .pv.ss-stage { flex: none; width: 236px; height: 152px; zoom: 0.79; }
-.ln-find-pv em { position: absolute; left: 8px; top: 6px; z-index: 6; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); font: 700 12px/1 var(--font); font-style: normal; }
+.ln-find-pv { position: relative; overflow: hidden; border-radius: var(--md-shape-m); background: var(--md-surface-container-low); }
+.ln-find-pv > em { position: absolute; left: 8px; top: 6px; z-index: 6; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); font: 700 12px/1 var(--font); font-style: normal; }
 .ln-multi button.on { box-shadow: inset 0 0 0 2px var(--md-primary); background: color-mix(in srgb, var(--md-primary) 10%, transparent); }
 .ln-box { width: 16px; height: 16px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--md-outline); }
-.ln-find > .btn { justify-self: start; }
-.ln-find > .btn:disabled { opacity: 0.4; }
-@media (max-width: 599px) { .ln-find-screen { grid-template-columns: 1fr; } }
+.ln-quiz > .btn { justify-self: start; }
+.ln-quiz > .btn:disabled { opacity: 0.4; }
+/* 휴대폰: 위에 둘, 아래에 넓게 하나. 고를 답까지 한눈에 들어와요 */
+@media (max-width: 599px) { .ln-find-screen { grid-template-columns: 1fr 1fr; } .ln-find-screen > .ln-find-pv:nth-child(3) { grid-column: 1 / -1; } }
 .ln-multi button.dim { opacity: 0.5; }
 
 /* 학습 코스 */
@@ -139,7 +139,7 @@
 /* 고친 모양 나란히 · 자주 틀리는 이름 · 스피드 · 틀린 그림 · 설명 보고 고르기 */
 .ln-fix-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0; }
 .ln-fix-vs figure { margin: 0; display: grid; gap: 6px; }
-.ln-fix-vs .pv { aspect-ratio: 9 / 5; border-radius: 12px; overflow: hidden; }
+.ln-fix-vs .pv-fit { border-radius: 12px; overflow: hidden; }
 .ln-fix-vs figcaption { font-size: 13px; font-weight: 600; }
 .ln-mis { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .ln-mis button { display: grid; gap: 4px; text-align: left; padding: 14px 16px; border: 0; border-radius: 16px; background: var(--md-surface-container-low); color: var(--md-on-surface); font: inherit; cursor: pointer; }
@@ -152,15 +152,16 @@
 @keyframes ln-shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .ln-spot { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .ln-spot .ln-find-screen { grid-template-columns: 1fr; }
-.ln-reverse { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.ln-reverse { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 button.ln-find-pv { border: 0; padding: 0; font: inherit; cursor: pointer; text-align: left; }
+.ln-find-pv:has(> em) { padding-top: 26px; }
 button.ln-find-pv.hit { outline: 3px solid var(--md-primary); outline-offset: 2px; }
 button.ln-find-pv.miss { outline: 3px solid var(--md-error); outline-offset: 2px; }
 @media (max-width: 600px) { .ln-spot { gap: 8px; } }
 
 /* 학습 코스 머리: UI 하나가 생기는 과정 (Stageshow) */
 .ln-build { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 560px); align-items: center; gap: 24px; margin-bottom: 20px; padding: 0 0 0 24px; border-radius: var(--md-shape-xl, 28px); background: var(--md-surface-container-low); overflow: hidden; }
-.ln-build h3 { margin: 0 0 8px; font: 400 22px/28px var(--font); }
+.ln-build h2 { margin: 0 0 8px; font: 400 22px/28px var(--font); }
 .ln-build p { margin: 0; color: var(--md-on-surface-variant); }
 @media (max-width: 839px) { .ln-build { grid-template-columns: 1fr; padding: 20px 0 0; } .ln-build > div:first-child { padding: 0 20px; } }
 .bs .ss-stage { overflow: hidden; --ss-accent: var(--md-primary); --ss-font: var(--font); --ss-canvas: transparent; background: transparent; }

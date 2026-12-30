@@ -6,8 +6,8 @@
 //  #/play/<id>/<n>   체험관에서 그 UI부터 보여 주기 (n: 같은 카드를 다시 눌러도 다시 보여 주려고)
 //  #/w/<id>          사전에서 그 카드를 바로 열기 (이름표 · 링크 공유)
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, Check, ChevronLeft, ChevronRight, Columns3, Download, ExternalLink, Flag, FolderPlus, GraduationCap, HelpCircle, Home as HomeIcon, Languages, Link2, Moon, MoreHorizontal, MousePointerClick, Newspaper, Play, Search, Star, Sun, SunMoon, Tag, Volume2, X, Copy } from 'lucide-react'
-import { ALSO, DRAWERS, ENTRIES, FAMILIES, byId, guess, inDrawer, search, type DrawerId, type Entry } from './data'
+import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Columns3, Download, ExternalLink, Flag, FolderPlus, GraduationCap, HelpCircle, Home as HomeIcon, Languages, Link2, Moon, MoreHorizontal, MousePointerClick, Newspaper, Play, Search, Star, Sun, SunMoon, Tag, Volume2, X, Copy } from 'lucide-react'
+import { DRAWERS, ENTRIES, FAMILIES, byId, guess, inDrawer, search, type DrawerId, type Entry } from './data'
 import { addFolder, applyTheme, applyView, noteDay, noteMiss, noteOpen, setPrefs, toggleCompare, toggleIn, usePrefs } from './prefs'
 import { a11yTips, makeTips } from './a11y'
 import { cardCSS, cardHTML, cardReact, cardSVG, cardTailwind, cardVue, downloadPNG, downloadSVG, downloadShareCard } from './exportCard'
@@ -15,6 +15,7 @@ import { HISTORY, KOREA, LEVEL_NAME, NAMES, levelOf, mistakesOf, tellOf } from '
 import { SUBS, splitDrawer } from './subs'
 import { Preview } from './Preview'
 import { CardDemo } from './CardDemo'
+import { DrawerTiles } from './DrawerTiles'
 import { Grid } from './Grid'
 import { Home, dailyQuiz } from './Home'
 import { Palette } from './Palette'
@@ -163,7 +164,7 @@ export function App() {
         <span className="top-tools">
           <button className="icon-btn" onClick={() => setPalette(true)} aria-label={tx('빠른 이동', 'Quick jump')} title={tx('빠른 이동 (⌘K · Ctrl+K)', 'Quick jump (⌘K)')}><Search size={20} /></button>
           <button className="icon-btn" onClick={nextTheme} aria-label={themeLabel} title={themeLabel}><ThemeIcon size={20} /></button>
-          <a className="dex-pill" href="#/mine" title="내 서랍에 모은 UI 이름">{tx('내 서랍', 'My drawer')} {dex.size}/{ENTRIES.length}</a>
+          <a className="dex-pill" href="#/mine" title="내 서랍에 모은 UI 이름" aria-label={`${tx('내 서랍', 'My drawer')} ${dex.size}/${ENTRIES.length}`}><span>{tx('내 서랍', 'My drawer')} </span>{dex.size}/{ENTRIES.length}</a>
         </span>
       </header>
 
@@ -198,7 +199,7 @@ export function App() {
           : hash.route === 'share' ? <ShareImport arg={hash.arg} onOpen={show} dex={dex} />
           : hash.route === 'about' ? <About />
           : hash.route === 'drawers' ? <DrawerMap />
-          : <Dictionary key={drawer} drawer={drawer} pick={pick} group={drawer === 'all' ? group : DRAWERS.find((d) => d.id === drawer)!.group} setGroup={(g) => { setGroup(g); pick('all') }} q={q} setQ={setQ} onOpen={show} dex={dex} />}
+          : <Dictionary drawer={drawer} pick={pick} group={drawer === 'all' ? group : DRAWERS.find((d) => d.id === drawer)!.group} setGroup={(g) => { setGroup(g); pick('all') }} q={q} setQ={setQ} onOpen={show} dex={dex} />}
         </Suspense>
         {(['home', 'about', 'mine', 'news', 'drawers', 'compare'] as Route[]).includes(hash.route) && <SiteFooter />}
       </main>
@@ -239,10 +240,13 @@ function Logo() {
 }
 
 // ─── 사전 ───
+const PARTS = DRAWERS.filter((d) => d.group === 'part').map((d) => d.id)
 type DictProps = { drawer: DrawerId | 'all'; pick: (d: DrawerId | 'all') => void; group: 'part' | 'topic'; setGroup: (g: 'part' | 'topic') => void; q: string; setQ: (q: string) => void; onOpen: (id: string) => void; dex: Set<string> }
 function Dictionary({ drawer, pick, group, setGroup, q, setQ, onOpen, dex }: DictProps) {
   const input = useRef<HTMLInputElement>(null)
+  const picker = useRef<HTMLDialogElement>(null)
   const [sub, setSub] = useState('all')
+  useEffect(() => setSub('all'), [drawer])
   const tx = useTx()
   useEffect(() => {
     const on = (e: KeyboardEvent) => { if (e.key === '/' && !typing(document.activeElement)) { e.preventDefault(); input.current?.focus() } }
@@ -259,7 +263,8 @@ function Dictionary({ drawer, pick, group, setGroup, q, setQ, onOpen, dex }: Dic
     return [...mine, ...rest]
   }, [q, team])
   const [foundIn, setFoundIn] = useState<DrawerId | 'all'>('all')
-  useEffect(() => setFoundIn('all'), [q])
+  const [allFound, setAllFound] = useState(false)
+  useEffect(() => { setFoundIn('all'); setAllFound(false) }, [q])
   const foundDrawers = useMemo(() => { const m = new Map<DrawerId, number>(); for (const e of found ?? []) m.set(e.drawer, (m.get(e.drawer) ?? 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1]) }, [found])
   const recent = (usePrefs().recent ?? []).map((id) => byId.get(id)).filter(Boolean) as Entry[]
   // 검색해도 없으면 잠깐 기다렸다가 ‘없던 말’로 기록해요 (치는 중인 글자는 빼려고)
@@ -270,7 +275,7 @@ function Dictionary({ drawer, pick, group, setGroup, q, setQ, onOpen, dex }: Dic
       if (typing(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey) return
       const step = e.key === 'j' || e.key === 'J' ? 1 : e.key === 'k' || e.key === 'K' ? -1 : 0
       if (!step) return
-      const cards = [...document.querySelectorAll<HTMLElement>('.main .ec')]
+      const cards = [...document.querySelectorAll<HTMLElement>('.main .ec')].filter((c) => c.offsetParent)
       const i = cards.indexOf(document.activeElement as HTMLElement)
       const next = cards[Math.max(0, Math.min(cards.length - 1, i < 0 ? 0 : i + step))]
       if (next) { e.preventDefault(); next.focus(); next.scrollIntoView({ block: 'nearest' }) }
@@ -278,58 +283,66 @@ function Dictionary({ drawer, pick, group, setGroup, q, setQ, onOpen, dex }: Dic
     addEventListener('keydown', on)
     return () => removeEventListener('keydown', on)
   }, [])
-  const inGroup = DRAWERS.filter((d) => d.group === group)
   // 주제별은 2단 탭: 1단 묶음(FAMILIES), 2단 그 묶음의 서랍. 묶음을 누르면 첫 서랍이 바로 열려요
-  const fam = drawer === 'all' ? null : FAMILIES.find((f) => f.ids.includes(drawer as DrawerId)) ?? null
-  // 주제별 ‘전체’ 에 적는 숫자: 전체 카드 수에서 UI 부품 서랍에만 있는 카드를 뺀 것 (주제별 서랍은 카드가 겹칠 수 있어 서랍 숫자 합과는 달라요)
-  const inGroupCount = group === 'topic' ? ENTRIES.filter((e) => DRAWERS.find((d) => d.id === e.drawer)?.group === 'part' && !Object.values(ALSO).some((ids) => ids?.includes(e.id))).length : 0
+  const fam = FAMILIES.find((f) => f.ids.includes(drawer as DrawerId)) ?? null
   const subs = drawer === 'all' ? [] : splitDrawer(drawer)
-  const count = (id: DrawerId) => splitDrawer(id).reduce((n, s) => n + s.list.length, 0)
   const here = DRAWERS.find((d) => d.id === drawer)
+  const name = (id: DrawerId) => tx(DRAWERS.find((d) => d.id === id)!.label, DRAWER_EN[id][0])
+  const all = (cls: string) => <button role="tab" aria-selected={drawer === 'all'} className={`${cls}${drawer === 'all' ? ' on' : ''}`} onClick={() => pick('all')}>{tx('전체', 'All')}</button>
 
   return (
     <>
+      <h1 className="sr-only">{tx('UI 이름 사전', 'UI name dictionary')}</h1>
       <div className="dict-bar">
-        <label className="searchbar">
-          <Search size={22} />
-          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('이름이나 생김새로 찾아보세요', 'Search by name or shape (J · K to move)')} aria-label="UI 이름 찾기" />
-          {q ? <button className="icon-btn" aria-label="지우기" onClick={() => { setQ(''); input.current?.focus() }}><X size={20} /></button> : <kbd>/</kbd>}
-        </label>
-        {!found && (
-          <div className="drawer-bar">
-            <a className="btn-text dict-map" href="#/drawers">{tx('서랍 지도', 'Drawer map')}</a>
+        <div className="dict-top">
+          <label className="searchbar">
+            <Search size={22} />
+            <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('이름이나 생김새로 찾아보세요', 'Search by name or shape (J · K to move)')} aria-label="UI 이름 찾기" />
+            {q ? <button className="icon-btn" aria-label="지우기" onClick={() => { setQ(''); input.current?.focus() }}><X size={20} /></button> : <kbd>/</kbd>}
+          </label>
+          {!found && <>
+            {/* 좁은 화면: 서랍 단추 하나로 줄이고, 누르면 모든 서랍을 묶음별로 펼쳐요 */}
+            <button className="dpick" aria-haspopup="dialog" onClick={() => picker.current?.showModal()}><span>{here ? name(here.id) : tx('서랍 고르기', 'Choose a drawer')}</span><ChevronDown size={20} /></button>
             <div className="seg" role="radiogroup" aria-label="서랍 묶음">
               {(['part', 'topic'] as const).map((g) => <button key={g} role="radio" aria-checked={group === g} className={group === g ? 'on' : ''} onClick={() => setGroup(g)}>{group === g && <Check size={16} />}{g === 'part' ? tx('UI 부품', 'UI parts') : tx('주제별', 'Topics')}</button>)}
             </div>
+            <a className="btn-text dict-map" href="#/drawers">{tx('서랍 지도', 'Drawer map')}</a>
+          </>}
+        </div>
+        {!found && (
+          <div className="drawer-bar">
             {group === 'part' ? (
-              <div className="chips-scroll" role="tablist" aria-label="서랍">
-                <button role="tab" aria-selected={drawer === 'all'} className={`fchip${drawer === 'all' ? ' on' : ''}`} onClick={() => pick('all')}>{tx('전체', 'All')}</button>
-                {inGroup.map((d) => <button key={d.id} role="tab" aria-selected={drawer === d.id} className={`fchip${drawer === d.id ? ' on' : ''}`} onClick={() => pick(d.id)}>{tx(d.label, DRAWER_EN[d.id][0])}<small>{count(d.id)}</small></button>)}
+              <div className="chips-row" role="tablist" aria-label="서랍">
+                {all('fchip')}
+                {PARTS.map((id) => <button key={id} role="tab" aria-selected={drawer === id} className={`fchip${drawer === id ? ' on' : ''}`} onClick={() => pick(id)}>{name(id)}<small>{inDrawer(id).length}</small></button>)}
               </div>
-            ) : (
-              // 주제별 서랍은 36개라 2단 탭이에요: 1단 묶음 9개, 2단 고른 묶음의 서랍
-              <div className="fam-tabs">
-                <div className="chips-scroll" role="tablist" aria-label={tx('묶음', 'Groups')}>
-                  <button role="tab" aria-selected={drawer === 'all'} className={`fchip${drawer === 'all' ? ' on' : ''}`} onClick={() => pick('all')}>{tx('전체', 'All')}<small>{ENTRIES.length - inGroupCount}</small></button>
-                  {FAMILIES.map((f) => <button key={f.label} role="tab" aria-selected={f === fam} className={`fchip${f === fam ? ' on' : ''}`} onClick={() => pick(f.ids[0])}>{tx(f.label, f.en)}</button>)}
+            ) : <>
+              <div className="chips-row" role="tablist" aria-label={tx('묶음', 'Groups')}>
+                {all('fchip')}
+                {FAMILIES.map((f) => <button key={f.label} role="tab" aria-selected={f === fam} className={`fchip${f === fam ? ' on' : ''}`} onClick={() => pick(f.ids[0])}>{tx(f.label, f.en)}</button>)}
+              </div>
+              {fam && (
+                <div className="chips-row" role="tablist" aria-label={tx('서랍', 'Drawers')}>
+                  {fam.ids.map((id) => <button key={id} role="tab" aria-selected={drawer === id} className={`subchip${drawer === id ? ' on' : ''}`} onClick={() => pick(id)}>{name(id)} <small>{inDrawer(id).length}</small></button>)}
                 </div>
-                {fam && (
-                  <div className="chips-scroll fam-sub" role="tablist" aria-label={tx('서랍', 'Drawers')}>
-                    {fam.ids.map((id) => DRAWERS.find((d) => d.id === id)!).map((d) => <button key={d.id} role="tab" aria-selected={drawer === d.id} className={`subchip${drawer === d.id ? ' on' : ''}`} onClick={() => pick(d.id)}>{tx(d.label, DRAWER_EN[d.id][0])} <small>{count(d.id)}</small></button>)}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-        {!found && subs.length > 1 && (
-          <div className="sub-bar" role="tablist" aria-label="상세 항목">
-            {[{ key: 'all', label: '모두', n: subs.reduce((n, s) => n + s.list.length, 0) }, ...subs.map((s) => ({ key: s.key, label: s.label, n: s.list.length }))].map((s) => (
-              <button key={s.key} role="tab" aria-selected={sub === s.key} className={`subchip${sub === s.key ? ' on' : ''}`} onClick={() => setSub(s.key)}>{tx(s.label, SUB_EN[s.key] ?? s.label)} <small>{s.n}</small></button>
-            ))}
+              )}
+            </>}
           </div>
         )}
       </div>
+
+      <dialog ref={picker} className="dpick-pop" aria-labelledby="dpick-h" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
+        <div className="dpick-in">
+          <header><h2 id="dpick-h">{tx('서랍 고르기', 'Choose a drawer')}</h2><button className="icon-btn" aria-label={tx('닫기', 'Close')} onClick={() => picker.current?.close()}><X size={22} /></button></header>
+          {[{ label: 'UI 부품', en: 'UI parts', ids: PARTS }, ...FAMILIES].map((f) => (
+            <section key={f.label}>
+              <h3>{tx(f.label, f.en)}</h3>
+              <div>{f.ids.map((id) => <button key={id} className={drawer === id ? 'on' : ''} aria-current={drawer === id || undefined} onClick={() => { picker.current?.close(); pick(id) }}><span>{name(id)}</span><small>{inDrawer(id).length}</small></button>)}</div>
+            </section>
+          ))}
+          <footer>{here && <button className="btn-text" onClick={() => { picker.current?.close(); pick('all') }}>{tx('전체 보기', 'Show all')}</button>}<a className="btn-text" href="#/drawers">{tx('서랍 지도', 'Drawer map')}</a></footer>
+        </div>
+      </dialog>
 
       {!found && drawer === 'all' && recent.length > 0 && (
         <section className="recent" aria-labelledby="recent-h">
@@ -343,7 +356,8 @@ function Dictionary({ drawer, pick, group, setGroup, q, setQ, onOpen, dex }: Dic
           {found.length > 0 && foundDrawers.length > 1 && (
             <div className="chips found-in" role="tablist" aria-label={tx('서랍으로 좁히기', 'Narrow by drawer')}>
               <button role="tab" aria-selected={foundIn === 'all'} className={`subchip${foundIn === 'all' ? ' on' : ''}`} onClick={() => setFoundIn('all')}>{tx('모두', 'All')} <small>{found.length}</small></button>
-              {foundDrawers.map(([d, n]) => <button key={d} role="tab" aria-selected={foundIn === d} className={`subchip${foundIn === d ? ' on' : ''}`} onClick={() => setFoundIn(d)}>{tx(DRAWERS.find((x) => x.id === d)!.label, DRAWER_EN[d][0])} <small>{n}</small></button>)}
+              {(allFound ? foundDrawers : foundDrawers.slice(0, 5)).map(([d, n]) => <button key={d} role="tab" aria-selected={foundIn === d} className={`subchip${foundIn === d ? ' on' : ''}`} onClick={() => setFoundIn(d)}>{name(d)} <small>{n}</small></button>)}
+              {!allFound && foundDrawers.length > 5 && <button className="subchip" onClick={() => setAllFound(true)}>{tx('더 보기', 'More')} <small>{foundDrawers.length - 5}</small></button>}
             </div>
           )}
           {found.length ? <Grid list={foundIn === 'all' ? found : found.filter((e) => e.drawer === foundIn)} onOpen={onOpen} dex={dex} /> : (
@@ -356,21 +370,30 @@ function Dictionary({ drawer, pick, group, setGroup, q, setQ, onOpen, dex }: Dic
             </div>
           )}
         </section>
-      ) : !here ? inGroup.map((d) => (
-        <section key={d.id} className="group">
-          <h2><button className="group-link" onClick={() => pick(d.id)}>{tx(d.label, DRAWER_EN[d.id][0])}</button> <small>{tx(d.note, DRAWER_EN[d.id][1])}</small></h2>
-          {SUBS[d.id] ? splitDrawer(d.id).map((s) => (
-            <div key={s.key} className="subgroup"><h3>{tx(s.label, SUB_EN[s.key] ?? s.label)} <small>{s.list.length}</small></h3><Grid list={s.list} onOpen={onOpen} dex={dex} /></div>
-          )) : <Grid list={ENTRIES.filter((e) => e.drawer === d.id)} onOpen={onOpen} dex={dex} />}
-        </section>
-      )) : (
+      ) : here ? (
         <section className="group">
-          <h2>{tx(here.label, DRAWER_EN[here.id][0])} <small>{tx(here.note, DRAWER_EN[here.id][1])}</small></h2>
+          <h2>{name(here.id)} <small>{tx(here.note, DRAWER_EN[here.id][1])}</small></h2>
+          {subs.length > 1 && (
+            <div className="chips-row sub-bar" role="tablist" aria-label={tx('상세 항목', 'Sections')}>
+              {[{ key: 'all', label: '모두', n: inDrawer(here.id).length }, ...subs.map((s) => ({ key: s.key, label: s.label, n: s.list.length }))].map((s) => (
+                <button key={s.key} role="tab" aria-selected={sub === s.key} className={`subchip${sub === s.key ? ' on' : ''}`} onClick={() => setSub(s.key)}>{tx(s.label, SUB_EN[s.key] ?? s.label)} <small>{s.n}</small></button>
+              ))}
+            </div>
+          )}
           {subs.filter((s) => sub === 'all' || s.key === sub).map((s) => (
             <div key={s.key} className="subgroup">{subs.length > 1 && <h3>{tx(s.label, SUB_EN[s.key] ?? s.label)} <small>{s.list.length}</small></h3>}<Grid list={s.list} onOpen={onOpen} dex={dex} /></div>
           ))}
         </section>
-      )}
+      ) : group === 'part' ? PARTS.map((id) => (
+        // 전체: 서랍마다 두 줄까지만 보여 주고 ‘모두 보기’로 이어요 (몇 장이 두 줄인지는 칸 너비에 따라 CSS 가 골라요)
+        <section key={id} className="group peek">
+          <h2>{name(id)} <small>{tx(DRAWERS.find((d) => d.id === id)!.note, DRAWER_EN[id][1])}</small></h2>
+          <Grid list={inDrawer(id).slice(0, 10)} onOpen={onOpen} dex={dex} />
+          <button className="more-btn" onClick={() => { pick(id); scrollTo({ top: 0 }) }}>{tx(`${name(id)} ${inDrawer(id).length}장 모두 보기`, `See all ${inDrawer(id).length}`)}</button>
+        </section>
+      )) : FAMILIES.map((f) => (
+        <section key={f.label} className="group"><h2>{tx(f.label, f.en)}</h2><DrawerTiles ids={f.ids} /></section>
+      ))}
     </>
   )
 }
@@ -390,7 +413,7 @@ function Sheet({ id, onOpen, onClose }: { id: string | null; onOpen: (id: string
   const last = useRef<string | null>(null)
   if (id) last.current = id
   const e = last.current ? byId.get(last.current) : undefined
-  const panel = useRef<HTMLElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
   const opener = useRef<HTMLElement | null>(null)
   const isOpen = id !== null
   const [tab, setTab] = useState<Tab>('basic')
@@ -406,6 +429,8 @@ function Sheet({ id, onOpen, onClose }: { id: string | null; onOpen: (id: string
 
   useEffect(() => {
     panel.current?.toggleAttribute('inert', !isOpen)
+    // 창이 떠 있는 동안 Tab 이 뒤 화면으로 새지 않게 해요
+    document.querySelectorAll('.topbar, .rail, .main').forEach((x) => x.toggleAttribute('inert', isOpen))
     // 닫으면 연 자리(카드)로 초점을 돌려줘요
     if (!isOpen) { opener.current?.focus(); opener.current = null; setFull(false); return }
     if (!opener.current) opener.current = document.activeElement as HTMLElement | null
@@ -442,7 +467,7 @@ function Sheet({ id, onOpen, onClose }: { id: string | null; onOpen: (id: string
   return (
     <>
       <div className={`scrim${id ? ' on' : ''}`} onClick={onClose} />
-      <aside ref={panel} tabIndex={-1} className={`sheet${id ? ' on' : ''}${full ? ' full' : ''}`} role="dialog" aria-modal="true" aria-label={e?.ko}>
+      <div ref={panel} tabIndex={-1} className={`sheet${id ? ' on' : ''}${full ? ' full' : ''}`} role="dialog" aria-modal="true" aria-label={e?.ko}>
         <span className="sheet-grab" aria-hidden="true" onPointerDown={down} onPointerUp={(ev) => up(ev, 'grab')}><i /></span>
         {e && (
           <div className="sheet-in" key={e.id} onScroll={(ev) => { if (!full && ev.currentTarget.scrollTop > 48) setFull(true) }}>
@@ -477,9 +502,9 @@ function Sheet({ id, onOpen, onClose }: { id: string | null; onOpen: (id: string
                   <h3>{tx('헷갈리기 쉬운 것', 'Often confused with')}</h3>
                   <VsPair id={e.id} friends={e.vs} onOpen={onOpen} />
                 </>}
-                {(() => { const near = inDrawer(e.drawer).filter((x) => x.id !== e.id).slice(0, 12); return near.length > 0 && <>
+                {(() => { const l = inDrawer(e.drawer), i = l.indexOf(e); const near = [...l.slice(i + 1), ...l.slice(0, i)].slice(0, 6); return near.length > 0 && <>
                   <h3>{tx('같은 서랍의 다른 카드', 'More in this drawer')}</h3>
-                  <div className="sheet-rail">{near.map((x) => <button key={x.id} className="sheet-rail-card" onClick={() => onOpen(x.id)}><span className="sheet-rail-pv"><Preview id={x.id} /></span><b>{x.ko}</b></button>)}</div>
+                  <div className="sheet-near">{near.map((x) => <button key={x.id} onClick={() => onOpen(x.id)}><span><Preview id={x.id} /></span><b>{prefs.lang === 'en' ? x.en : x.ko}</b></button>)}</div>
                 </> })()}
               </>}
 
@@ -564,7 +589,7 @@ function Sheet({ id, onOpen, onClose }: { id: string | null; onOpen: (id: string
             </div>
           </div>
         )}
-      </aside>
+      </div>
     </>
   )
 }

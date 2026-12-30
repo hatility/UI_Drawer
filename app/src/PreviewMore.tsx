@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { Bar } from './kit/window'
 import type { Pic } from './pic'
+import { moreScene } from './PreviewScenes'
 
 const Lines = ({ n = 3 }: { n?: number }) => <div className="pv-lines">{[80, 64, 72, 56].slice(0, n).map((w, i) => <Bar key={i} w={`${w}%`} h={5} tone={3} />)}</div>
 const Screen = ({ children, dim = false, head = true }: { children?: ReactNode; dim?: boolean; head?: boolean }) => (
@@ -23,8 +24,8 @@ export function scene(p: Pic): ReactNode {
     case 'chips': return <div className="pv-center pm-wrap">{items.map((x, i) => <span key={i} className={`pv-chip${i === on ? ' on pv-pop' : ''}`}>{x}</span>)}</div>
     case 'form': return <div className="pv-form"><small>{p.s}</small><span className={`pv-input${p.i === 'err' ? ' pv-input--err' : ' pv-input--focus'}`}>{p.t}{p.i !== 'err' && <i className="pv-caret" />}</span>{p.b && <span className={p.i === 'err' ? 'pv-err pv-fade' : 'pv-okhint pv-fade'}>{p.b}</span>}</div>
     case 'toggle': return <div className="pv-form pv-gap">{items.map((x, i) => <div key={i} className="pv-setting">{i === on ? <span>{x}</span> : <Bar w={60} h={5} tone={3} />}<span className={`pv-toggle${i === on ? ' on pv-pop' : ''}`} /></div>)}</div>
-    case 'seg': return <div className="pv-center"><span className="pv-seg"><i className="pv-seg-k pv-pop" />{items.map((x, i) => <span key={i} className={i === on ? 'on' : ''}>{x}</span>)}</span></div>
-    case 'tabs': return <Screen><div className="pv-tabs">{items.map((x, i) => <span key={i} className={i === on ? 'on' : ''}>{x}</span>)}<i className="pv-tab-k pv-pop" /></div><Lines n={2} /></Screen>
+    case 'seg': return <div className="pv-center"><span className="pv-seg pm-seg">{items.map((x, i) => <span key={i} className={i === on ? 'on pv-pop' : ''}>{x}</span>)}</span></div>
+    case 'tabs': return <Screen><div className="pv-tabs pm-tabs">{items.map((x, i) => <span key={i} className={i === on ? 'on pv-fade' : ''}>{x}</span>)}</div><Lines n={2} /></Screen>
     case 'list': return <div className="pv-form pv-gap">{items.map((x, i) => <div key={i} className={`pv-li${i === on ? ' pv-pop' : ''}`}><i className="pv-li-img" />{i === on ? <div><b>{x}</b>{p.s && <small>{p.s}</small>}</div> : <div><Bar w={60} h={5} tone={4} /><Bar w={40} h={5} tone={3} /></div>}<span>›</span></div>)}</div>
     case 'row': return <div className="pv-form pv-gap pm-rows">{items.map((x, i) => <div key={i} className={`pm-row${i === on ? ' on pv-pop' : ''}`}>{i === on ? <><b>{x}</b>{p.s && <em>{p.s}</em>}</> : <><Bar w={56} h={5} tone={3} /><Bar w={24} h={5} tone={3} /></>}</div>)}</div>
     case 'card': return <div className="pv-center"><div className="pv-card pv-pop"><i className="pv-img" /><b>{p.t}</b><small>{p.s}</small></div><div className="pv-card pv-card--ghost"><i className="pv-img" /><Bar w="60%" h={5} tone={3} /></div></div>
@@ -40,7 +41,7 @@ export function scene(p: Pic): ReactNode {
     case 'month': return <div className="pv-month">{Array.from({ length: 21 }, (_, i) => <i key={i}>{i + 1}{i === (p.n ?? 9) && <em className="pv-pop">{p.t}</em>}</i>)}</div>
     case 'map': return <div className="pv-map"><i className="pv-road1" /><i className="pv-road2" /><span className="pv-pin pv-drop" /><span className="pv-pin-tip">{p.t}</span></div>
     case 'faces': return <div className="pv-center pv-col"><span className="pv-facepile pv-pop">{['몽', 'B', '반', '크'].slice(0, p.n ?? 4).map((x, i) => <i key={i} style={{ zIndex: 5 - i }}>{x}</i>)}{p.s && <i className="more">{p.s}</i>}</span><small>{p.t}</small></div>
-    case 'keys': return <div className="pv-center pv-keys pv-pop">{items.map((x, i) => <span key={i} className="pm-key">{i > 0 && <span>+</span>}<kbd>{x}</kbd></span>)}</div>
+    case 'keys': return <div className={`pv-center pv-keys pv-pop${p.i === 'row' ? ' pv-keys--row' : ''}`}>{items.map((x, i) => <span key={i} className="pm-key">{i > 0 && p.i !== 'row' && <span>+</span>}<kbd>{x}</kbd></span>)}</div>
     case 'check': return <div className="pv-form pv-gap pv-checklist">{p.t && <small>{p.t}</small>}{items.map((x, i) => <label key={i} className={`pv-check${i < on ? ' on' : ''}${i === on - 1 ? ' pv-pop' : ''}`}><span>{x}</span></label>)}</div>
     case 'bars': return <div className="pv-center pv-bars">{(p.items ?? ['30', '50', '40', '70', '55', '85']).map((h, i) => <i key={i} style={{ height: Number(h) }} className={i === (p.on ?? 5) ? 'on pv-grow' : ''} />)}</div>
     case 'phone': return <div className="pv-phone"><div className="pv-appbar"><span>‹</span><b>{p.t}</b><span>⋮</span></div>{p.s ? <div className="pv-toast pv-pop pm-inphone">{p.s}</div> : null}<Lines n={4} /></div>
@@ -48,11 +49,12 @@ export function scene(p: Pic): ReactNode {
     case 'text': return <div className="pv-center pv-col pm-text"><b className="pv-pop">{p.t}</b>{p.s && <small>{p.s}</small>}</div>
     case 'empty': return <div className="pv-center pv-col"><span className="pv-empty pv-pop">{p.i ?? '📭'}</span><b className="pv-emptyt">{p.t}</b>{p.s && <small>{p.s}</small>}{p.b && <span className="pv-btn">{p.b}</span>}</div>
     case 'code': return <div className="pv-center"><pre className="pv-code pv-fade">{p.t}</pre></div>
-    case 'slider': return <div className="pv-form"><small>{p.t} {p.s && <b>{p.s}</b>}</small><span className="pv-slider"><i /><b className="pv-knob pv-pop" style={{ left: `${p.n ?? 60}%` }} /></span></div>
+    case 'slider': return <div className="pv-form"><small>{p.t} {p.s && <b>{p.s}</b>}</small><span className="pv-slider"><i style={{ left: 0, right: `${100 - (p.n ?? 60)}%` }} /><b className="pv-knob pv-pop" style={{ left: `${p.n ?? 60}%` }} /></span></div>
     case 'coach': return <Screen dim><Lines n={2} /><span className="pv-spot" /><div className="pv-coach pv-fade"><b>{p.t}</b><small>{p.s ?? '1 / 3'}</small></div></Screen>
     case 'search': return <div className="pv-form"><span className="pv-input pv-input--pill pv-input--focus">🔍 {p.t}<i className="pv-caret" /></span><div className="pv-list pv-drop">{items.map((x, i) => <span key={i} className={i === on ? 'on' : ''}>{x}</span>)}</div></div>
     case 'tag': return <div className="pv-center pm-wrap">{items.map((x, i) => <span key={i} className={`pm-tag${i === on ? ' on pv-pop' : ''}`}>{x}</span>)}</div>
-    case 'ring': return <div className="pv-center pv-col"><span className="pm-ring pv-pop" style={{ ['--p' as string]: `${p.n ?? 70}%` }}><b>{p.t}</b></span>{p.s && <small className="pm-cap">{p.s}</small>}</div>
+    case 'ring': return <div className="pv-center pv-col"><span className="pm-ring pv-pop" style={{ ['--ring' as string]: `${p.n ?? 70}%` }}><b>{p.t}</b></span>{p.s && <small className="pm-cap">{p.s}</small>}</div>
+    default: return moreScene(p)
   }
 }
 

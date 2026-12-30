@@ -6,5 +6,5 @@ import { readFileSync } from 'node:fs'
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 
 export default defineConfig({ plugins: [react()], server: { port: 5180 }, define: { __APP_VERSION__: JSON.stringify(version) },
-  // 첫 묶음엔 카드 831장의 글과 그림(사전 · 홈에서 바로 씀)이 들어 있어서 800KB 쯤이에요 (gzip 240KB). 경고 기준만 맞춰요
-  build: { chunkSizeWarningLimit: 900 } })
+  // 첫 묶음엔 카드 2,646장의 글과 그림(사전 · 홈에서 바로 씀)이 들어 있어서 1.5MB 쯤이에요 (gzip 480KB). 경고 기준만 맞춰요
+  build: { chunkSizeWarningLimit: 1600 } })

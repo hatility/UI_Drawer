@@ -20,6 +20,20 @@ export const DRAWER_EN: Record<DrawerId, [string, string]> = {
   auth: ['Login & security', 'Getting in and staying safe'], 'form-flow': ['Form flows', 'Filling things in smoothly'], media: ['Video & audio', 'Watching and listening'], chat: ['Messaging', 'Seen in conversations'],
   social: ['Social & feed', 'Posting, reacting, following'], map: ['Maps & directions', 'Showing where'], table: ['Tables & data', 'Handling lots of rows'], editor: ['Editors & docs', 'Making text and files'],
   calendar: ['Scheduling', 'Booking and managing time'], a11y: ['Accessibility', 'So everyone can use it'], copy: ['Microcopy', 'Names for the small words'], device: ['Watch, TV & car', 'Beyond the phone'], game: ['Game UI', 'Seen in games'],
+  bank: ['Banking & investing', 'Sending, saving, growing money'], delivery: ['Delivery & rides', 'Ordering, calling, waiting'], promo: ['Events & rewards', 'Stamps, spins, coupons'], // 0.8.0
+  ticket: ['Tickets & seats', 'Picking seats, getting in'], travel: ['Travel & stays', 'Flights, rooms, trips'], health: ['Health & fitness', 'Tracking the body'], // 0.8.0
+  smarthome: ['Smart home', 'Lights, locks, sensors'], realty: ['Real estate', 'Finding a home'], jobs: ['Jobs & résumés', 'Finding and applying'], // 0.8.0
+  gov: ['Public services', 'Forms and certificates'], weather: ['Weather', 'Sky, air, alerts'], sport: ['Sports', 'Scores and stats'], // 0.8.0
+  email: ['Email', 'Parts of a message'], board: ['Forums', 'Posts, threads, moderation'], live: ['Live streaming', 'Seen on live video'], // 0.8.0
+  push: ['Notifications', 'Kinds of alerts on a phone'], support: ['Help center', 'Asking and getting help'], camera: ['Photo & camera', 'Shoot, edit, collect'], // 0.8.0
+  news: ['News & reading', 'Articles and books'], edu: ['Learning', 'Study, drill, test'], work: ['Teamwork', 'Tasks, docs, meetings'], // 0.8.0
+  admin: ['Admin', 'What operators see'], files: ['Files & cloud', 'Storing and sharing'], dev: ['Developer tools', 'Writing and fixing code'], // 0.8.0
+  design: ['Design tools', 'Drawing and aligning'], error: ['Errors & outages', 'When things break'], survey: ['Surveys & votes', 'Asking and counting'], // 0.8.0
+  landing: ['Landing pages', 'Sections that sell'], cursor: ['Cursors', 'What each pointer means'], symbol: ['Symbol names', 'What to call each mark'], // 0.8.0
+  shape: ['Shape names', 'What to call each shape'], color: ['Color terms', 'Words for picking color'], spacing: ['Size & spacing', 'Words for room and size'], // 0.8.0
+  phoneos: ['Phone system UI', 'Built into the phone'], desktop: ['Desktop UI', 'Windows, docks, menus'], browser: ['Browser UI', 'Around the web page'], // 0.8.0
+  kiosk: ['Kiosks', 'Stand-up touch screens'], voice: ['Voice UI', 'Talking and listening'], xr: ['AR & VR', 'Screens in space'], // 0.8.0
+  kids: ['Kids & seniors', 'Bigger and simpler'], // 0.8.0
 }
 export const SUB_EN: Record<string, string> = {
   all: 'All', text: 'Typing', choose: 'Choosing', value: 'Values & dates', file: 'Files & security', button: 'Buttons', block: 'Cards & blocks', list: 'Lists & tables', media: 'Photo · video · map', people: 'People & chat',

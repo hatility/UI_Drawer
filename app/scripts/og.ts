@@ -23,7 +23,7 @@ for (const e of ENTRIES) {
 <meta property="og:type" content="article"><meta property="og:site_name" content="UI Drawer">
 <meta property="og:title" content="${esc(e.ko)} · ${esc(e.en)}"><meta property="og:description" content="${esc(e.desc)}">
 <meta property="og:image" content="${img}"><meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0;url=../#/w/${e.id}"><script>location.replace('../#/w/${e.id}')</script>
+<meta http-equiv="refresh" content="0;url=../#/w/${e.id}">
 </head><body><a href="../#/w/${e.id}">${esc(e.ko)} 카드 보기</a></body></html>`)
 }
 console.log(`✓ 카드 미리보기 페이지 ${ENTRIES.length}개 · 그림 ${pics}장 → dist/c`)

@@ -1,7 +1,8 @@
 // 레일 아래쪽에서 들어가는 화면들: 내 서랍(#/mine) · 비교(#/compare) · 새 소식(#/news)
 import { useState } from 'react'
 import { BookOpen, Copy, Download, FolderPlus, GraduationCap, Link2, MousePointerClick, Sparkles, Tag, Trash2, Upload, X } from 'lucide-react'
-import { DRAWERS, ENTRIES, FAMILIES, byId, inDrawer, type Drawer, type Entry } from './data'
+import { DRAWERS, ENTRIES, FAMILIES, byId, inDrawer, type Entry } from './data'
+import { DrawerTiles } from './DrawerTiles'
 import { Grid } from './Grid'
 import { Preview } from './Preview'
 import { addFolder, importPrefs, removeFolder, setPrefs, streakDays, toggleCompare, usePrefs, weekId } from './prefs'
@@ -11,7 +12,7 @@ import { screenPrompt, useVibe } from './prompt'
 import { PairStage, pairKind } from './PairStage'
 import { NewsStage } from './NewsStage'
 import { copyText, say } from './snack'
-import { DRAWER_EN, useTx } from './i18n'
+import { useTx } from './i18n'
 import { AUTHOR, ORG, REPO, issueUrl } from './about'
 import './pages.css'
 
@@ -26,6 +27,7 @@ export function Mine({ onOpen, dex }: Open) {
   const [vibe] = useVibe()
   const [name, setName] = useState('')
   const cur = p.folders[folder] ? folder : names[0]
+  const started = DRAWERS.map((d) => ({ d, n: inDrawer(d.id).length, got: inDrawer(d.id).filter((e) => dex.has(e.id)).length })).filter((x) => x.got)
   const removeWithUndo = (n: string) => { const keep = p.folders[n]; removeFolder(n); say(`‘${n}’ 폴더를 지웠어요.`, () => setPrefs((q) => ({ folders: { ...q.folders, [n]: keep } }))) }
   return (
     <div className="pg-page">
@@ -62,17 +64,18 @@ export function Mine({ onOpen, dex }: Open) {
           {p.quiz.wrong.length ? <Grid list={ids2(p.quiz.wrong)} onOpen={onOpen} dex={dex} /> : <Empty title="틀린 문제가 없어요." how="홈의 ‘오늘의 카드’에서 하루 한 문제씩 풀 수 있어요." to="#/" go="오늘의 카드 풀기" />}
         </section>
 
-        <section className="mine-stats" aria-label="서랍마다 모은 정도">
-          {DRAWERS.map((d) => {
-            const list = inDrawer(d.id), got = list.filter((e) => dex.has(e.id)).length
-            return (
+        {started.length > 0 && <section className="pg-sec">
+          <h2>서랍마다 모은 정도 <small>아직 한 장도 안 연 서랍이 {DRAWERS.length - started.length}개 남았어요.</small></h2>
+          <div className="mine-stats">
+            {started.map(({ d, got, n }) => (
               <a key={d.id} href={`#/dict/${d.id}`} className="ms">
-                <span>{d.label}</span><b>{got}/{list.length}</b>
-                <i><em style={{ width: `${(got / list.length) * 100}%` }} /></i>
+                <span>{d.label}</span><b>{got}/{n}</b>
+                <i><em style={{ width: `${(got / n) * 100}%` }} /></i>
               </a>
-            )
-          })}
-        </section>
+            ))}
+          </div>
+          <a className="btn-text" href="#/drawers">다른 서랍 둘러보기</a>
+        </section>}
       </>}
 
       {tab === 'log' && <>
@@ -146,7 +149,7 @@ export function Compare({ onOpen }: { onOpen: (id: string) => void }) {
     <div className="pg-page">
       <header className="pg-page-head"><h1>나란히 비교</h1><p>카드를 4장까지 나란히 놓고 볼 수 있어요. 상세 창에서 ‘비교’를 누르면 여기에 담겨요.</p></header>
       {!list.length ? <Empty title="아직 비교할 카드가 없어요." how="헷갈리는 카드 두세 장을 열고 ‘비교’를 눌러 보세요." to="#/dict" go="사전 둘러보기" /> : (
-        <div className="cmp" style={{ ['--n' as string]: list.length }}>
+        <div className="cmp">
           {list.map((e) => (
             <article key={e.id} className="cmp-col">
               <div className="cmp-pv vs-pair"><Preview id={e.id} /></div>
@@ -224,7 +227,6 @@ export function Audit({ onOpen }: { onOpen: (id: string) => void }) {
 
 export function News({ onOpen, dex }: Open) {
   const [open, setOpen] = useState<number | null>(0)
-  const [shown, setShown] = useState(48)
   return (
     <div className="pg-page">
       <header className="pg-page-head"><h1>새 소식</h1><p>서랍에 새로 들어온 카드를 차례대로 모았어요.</p></header>
@@ -235,10 +237,10 @@ export function News({ onOpen, dex }: Open) {
         if (!list.length) return null
         return (
           <section key={title} className="pg-sec news">
-            <h2><button aria-expanded={open === i} onClick={() => { setOpen(open === i ? null : i); setShown(48) }}>{title} <small>{list.length}장</small></button></h2>
+            <h2><button aria-expanded={open === i} onClick={() => { setOpen(open === i ? null : i) }}>{title} <small>{list.length}장</small></button></h2>
             <p className="pg-note">{note}</p>
             {open !== i && <div className="news-art" aria-hidden="true">{list.slice(0, 3).map((e) => <div key={e.id} className="news-art-pv"><Preview id={e.id} /></div>)}</div>}
-            {open === i ? <><Grid list={list.slice(0, shown)} onOpen={onOpen} dex={dex} />{list.length > shown && <button className="ln-more" onClick={() => setShown((n) => n + 96)}>더보기 ({list.length - shown}장 남음)</button>}</> : <div className="news-peek">{list.slice(0, 8).map((e) => <button key={e.id} className="chip" onClick={() => onOpen(e.id)}>{e.ko}</button>)}{list.length > 8 && <button className="chip" onClick={() => setOpen(i)}>+{list.length - 8}</button>}</div>}
+            {open === i ? <Grid list={list} onOpen={onOpen} dex={dex} /> : <div className="news-peek">{list.slice(0, 8).map((e) => <button key={e.id} className="chip" onClick={() => onOpen(e.id)}>{e.ko}</button>)}{list.length > 8 && <button className="chip" onClick={() => setOpen(i)}>+{list.length - 8}</button>}</div>}
           </section>
         )
       })}
@@ -412,19 +414,14 @@ export function About() {
   )
 }
 
-/** 서랍 지도 (#/drawers): 서랍 46개를 타일로 한눈에. 누르면 그 서랍이 열려요 */
+/** 서랍 지도 (#/drawers): 모든 서랍을 타일로 한눈에. 누르면 그 서랍이 열려요 */
 export function DrawerMap() {
   const tx = useTx()
-  const tile = (d: Drawer) => { const list = inDrawer(d.id); return (
-    <a key={d.id} className="dmap-tile" href={`#/dict/${d.id}`}>
-      <span className="dmap-pvs" aria-hidden="true">{list.slice(0, 3).map((e) => <span key={e.id} className="dmap-pv"><Preview id={e.id} /></span>)}</span>
-      <b>{tx(d.label, DRAWER_EN[d.id][0])}</b><span>{tx(d.note, DRAWER_EN[d.id][1])}</span><small>{list.length}{tx('장', ' cards')}</small>
-    </a>) }
+  const parts = { label: 'UI 부품', en: 'UI parts', ids: DRAWERS.filter((d) => d.group === 'part').map((d) => d.id) }
   return (
-    <div className="pg-page dmap">
+    <div className="pg-page">
       <header className="pg-page-head"><h1>{tx('서랍 지도', 'Drawer map')}</h1><p>{tx(`서랍 ${DRAWERS.length}개를 한눈에 봐요. 누르면 그 서랍이 열려요.`, `All ${DRAWERS.length} drawers at a glance.`)}</p></header>
-      <section className="pg-sec"><h2>{tx('UI 부품', 'UI parts')}</h2><div className="dmap-grid">{DRAWERS.filter((d) => d.group === 'part').map(tile)}</div></section>
-      {FAMILIES.map((f) => <section key={f.label} className="pg-sec"><h2>{tx(f.label, f.en)}</h2><div className="dmap-grid">{f.ids.map((id) => DRAWERS.find((d) => d.id === id)!).map(tile)}</div></section>)}
+      {[parts, ...FAMILIES].map((f) => <section key={f.label} className="pg-sec"><h2>{tx(f.label, f.en)}</h2><DrawerTiles ids={f.ids} /></section>)}
     </div>
   )
 }
