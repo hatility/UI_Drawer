@@ -87,6 +87,13 @@ export function importPrefs(json: string): boolean {
   } catch { return false }
 }
 
+/** PC 화면 ↔ 휴대폰 화면을 직접 골라요. 고른 것은 기억하고, 보던 곳(# 뒤)은 그대로예요 (public/device.js 와 짝) */
+export function goScreen(to: 'pc' | 'm') {
+  const own = matchMedia('(pointer: coarse)').matches ? 'm' : 'pc' // 이 기기의 원래 화면이면 적어 둘 것이 없어요
+  try { sessionStorage.removeItem('ui-drawer-screen'); if (to === own) localStorage.removeItem('ui-drawer-screen'); else localStorage.setItem('ui-drawer-screen', to) } catch { /* 이번만 */ }
+  location.href = (to === 'm' ? '/m/' : '/') + location.hash
+}
+
 /** html 의 data-theme 를 설정에 맞춰요 (auto 면 기기 설정을 따라요) */
 export function applyView(v: Prefs['view']) {
   document.documentElement.toggleAttribute('data-big', v.big)

@@ -50,14 +50,14 @@ export function Palette({ onClose, onOpen }: { onClose: () => void; onOpen: (id:
     <div className="pal-scrim" onClick={onClose}>
       <div className="pal" role="dialog" aria-modal="true" aria-label="빠른 이동" onClick={(e) => e.stopPropagation()}>
         <label className="pal-in"><Search size={20} />
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="카드 이름 · 화면 · 설정을 적어 보세요" role="combobox" aria-expanded aria-controls="pal-list" aria-activedescendant={`pal-${i}`}
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="카드 · 화면 · 설정 찾기" role="combobox" aria-expanded aria-controls="pal-list" aria-activedescendant={`pal-${i}`}
             onKeyDown={(e) => {
               if (e.key === 'Escape') onClose()
               else if (e.key === 'ArrowDown') { e.preventDefault(); setI((x) => Math.min(items.length - 1, x + 1)) }
               else if (e.key === 'ArrowUp') { e.preventDefault(); setI((x) => Math.max(0, x - 1)) }
               else if (e.key === 'Enter') { e.preventDefault(); run(items[i]) }
             }} />
-          <kbd>Esc</kbd>
+          <kbd>Esc</kbd><button className="pal-x" onClick={onClose}>닫기</button>
         </label>
         <div className="pal-list" id="pal-list" role="listbox" ref={box}>
           {items.length ? items.map((it, k) => (

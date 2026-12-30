@@ -90,3 +90,7 @@
 .tg-fold > summary::after { content: '펼치기'; color: var(--md-primary); font: 500 14px var(--font); }
 .tg-fold[open] > summary::after { content: '접기'; }
 .tg-fold > summary h2 { margin: 0; }
+.tg-help summary { min-height: 44px; padding-block: 11px; }
+.tg-help { padding-block: 0; }
+.tg-help ul { margin: 0; padding-bottom: 14px; }
+@media (max-width: 599px) { .tg-hero { margin-top: 12px; } }

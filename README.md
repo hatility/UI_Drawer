@@ -11,7 +11,7 @@
 
 <br>
 
-![version](https://img.shields.io/badge/version-0.8.0-006A60?style=flat-square)
+![version](https://img.shields.io/badge/version-0.9.0-006A60?style=flat-square)
 ![cards](https://img.shields.io/badge/UI_카드-2646장-006A60?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-6B6F7A?style=flat-square)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white)
@@ -97,6 +97,7 @@
 | **배우기** | 학습 코스(입문 → 중급) · 퀴즈 · 스피드 대결 링크 · 틀린 것만 다시 · 자주 틀리는 이름 · 잘못 만든 UI 고치기 · 틀린 그림 찾기 |
 | **체험관** | 사이트 12곳 + 휴대폰 앱, 스타일 8가지, 오류 상황(인터넷 끊김 · 서버 오류 · 빈 목록), 잘못 만든 버전, 미션 모드 |
 | **내 서랍** | 열어 본 카드 · 폴더 · 오답 노트 · 업적 · 들른 날 · 공유 링크 · 용어집 내려받기. 모두 내 브라우저에만 저장돼서 가입이 필요 없어요. |
+| **휴대폰 · 태블릿** | 전용 화면 `/m` (기기에 맞게 저절로 열려요) · 목록에서 바로 고르기 · 옆으로 밀어 옆 카드 · 태블릿은 목록과 카드를 나란히 |
 | **그 밖에** | 빠른 이동(⌘K) · 다크 모드 · 한국어/English · 큰 글자 · 고대비 · 오프라인 · 카드 링크 미리보기 · RSS |
 
 </details>

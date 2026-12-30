@@ -6,9 +6,10 @@
 //  #/play/<id>/<n>   체험관에서 그 UI부터 보여 주기 (n: 같은 카드를 다시 눌러도 다시 보여 주려고)
 //  #/w/<id>          사전에서 그 카드를 바로 열기 (이름표 · 링크 공유)
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Columns3, Download, ExternalLink, Flag, FolderPlus, GraduationCap, HelpCircle, Home as HomeIcon, Languages, Link2, Moon, MoreHorizontal, MousePointerClick, Newspaper, Play, Search, Star, Sun, SunMoon, Tag, Volume2, X, Copy } from 'lucide-react'
-import { DRAWERS, ENTRIES, FAMILIES, byId, guess, inDrawer, search, type DrawerId, type Entry } from './data'
-import { addFolder, applyTheme, applyView, noteDay, noteMiss, noteOpen, setPrefs, toggleCompare, toggleIn, usePrefs } from './prefs'
+import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Columns3, Download, ExternalLink, Flag, FolderPlus, GraduationCap, HelpCircle, Home as HomeIcon, Languages, Link2, Moon, MoreHorizontal, MousePointerClick, Newspaper, Play, Search, Smartphone, Star, Sun, SunMoon, Tag, Volume2, X, Copy } from 'lucide-react'
+import { DRAWERS, ENTRIES, FAMILIES, byId, findCards, guess, inDrawer, josa, type DrawerId, type Entry } from './data'
+import { addFolder, applyTheme, applyView, goScreen, noteDay, noteMiss, noteOpen, setPrefs, toggleCompare, toggleIn, usePrefs } from './prefs'
+import { useDex } from './dex'
 import { a11yTips, makeTips } from './a11y'
 import { cardCSS, cardHTML, cardReact, cardSVG, cardTailwind, cardVue, downloadPNG, downloadSVG, downloadShareCard } from './exportCard'
 import { HISTORY, KOREA, LEVEL_NAME, NAMES, levelOf, mistakesOf, tellOf } from './lore'
@@ -34,7 +35,7 @@ const Annotate = lazy(() => import('./Annotate').then((m) => ({ default: m.Annot
 const ShareImport = lazy(() => import('./Pages').then((m) => ({ default: m.ShareImport })))
 const About = lazy(() => import('./Pages').then((m) => ({ default: m.About })))
 const DrawerMap = lazy(() => import('./Pages').then((m) => ({ default: m.DrawerMap })))
-import { issueUrl } from './about'
+import { issueUrl, siteUrl } from './about'
 import { TECHS, cardPrompt, useVibe, type Tech, type Tone } from './prompt'
 import { Snackbar, copyText, say } from './snack'
 import { DESC_EN, DRAWER_EN, SUB_EN, useTx } from './i18n'
@@ -45,6 +46,7 @@ const NAV: [Route, string, string, typeof BookOpen][] = [
   ['home', '#/', '홈', HomeIcon], ['dict', '#/dict', '사전', BookOpen], ['learn', '#/learn', '배우기', GraduationCap], ['play', '#/play', '체험관', MousePointerClick], ['tags', '#/tags', '이름표', Tag],
 ]
 const NAV_EN: Record<Route, string> = { home: 'Home', dict: 'Dictionary', learn: 'Learn', play: 'Playground', tags: 'Name tags', mine: 'My drawer', compare: 'Compare', news: 'News', share: 'Shared', audit: 'Checklist', about: 'About', drawers: 'Drawer map', test: 'Usability test', vs: 'Side by side', annotate: 'Label a screen' }
+const TOUCH = matchMedia('(pointer: coarse)').matches
 const isDrawer = (x: string): x is DrawerId => DRAWERS.some((d) => d.id === x)
 
 const readHash = () => {
@@ -54,21 +56,6 @@ const readHash = () => {
 }
 /** 글자를 적는 곳에서는 단축키를 가로채지 않아요 */
 const typing = (el: Element | null) => !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || (el as HTMLElement).isContentEditable)
-
-// ─── 내 서랍: 열어 보거나 체험관에서 본 UI 이름을 모아요 (이 브라우저에만 저장) ───
-const DEX_KEY = 'ui-drawer-dex'
-function useDex() {
-  const [dex, setDex] = useState<Set<string>>(() => {
-    try { return new Set(JSON.parse(localStorage.getItem(DEX_KEY) || '[]')) } catch { return new Set() }
-  })
-  const add = useCallback((id: string) => setDex((d) => {
-    if (d.has(id) || !byId.has(id)) return d
-    const n = new Set(d).add(id)
-    try { localStorage.setItem(DEX_KEY, JSON.stringify([...n])) } catch { /* 저장이 막힌 브라우저면 이번 방문 동안만 */ }
-    return n
-  }), [])
-  return [dex, add] as const
-}
 
 export function App() {
   const [hash, setHash] = useState(readHash)
@@ -162,6 +149,7 @@ export function App() {
       <header className="topbar">
         <a className="brand" href="#/"><Logo /><b>UI Drawer</b></a>
         <span className="top-tools">
+          {TOUCH && <button className="icon-btn" onClick={() => goScreen('m')} aria-label={tx('모바일 화면으로', 'Mobile version')} title={tx('모바일 화면으로', 'Mobile version')}><Smartphone size={20} /></button>}
           <button className="icon-btn" onClick={() => setPalette(true)} aria-label={tx('빠른 이동', 'Quick jump')} title={tx('빠른 이동 (⌘K · Ctrl+K)', 'Quick jump (⌘K)')}><Search size={20} /></button>
           <button className="icon-btn" onClick={nextTheme} aria-label={themeLabel} title={themeLabel}><ThemeIcon size={20} /></button>
           <a className="dex-pill" href="#/mine" title="내 서랍에 모은 UI 이름" aria-label={`${tx('내 서랍', 'My drawer')} ${dex.size}/${ENTRIES.length}`}><span>{tx('내 서랍', 'My drawer')} </span>{dex.size}/{ENTRIES.length}</a>
@@ -177,6 +165,7 @@ export function App() {
         ))}
         <span className="rail-sp" />
         <div className="rail-mini">
+          {TOUCH && <button onClick={() => goScreen('m')} title={tx('모바일 화면으로', 'Mobile version')}><Smartphone size={18} /><span>{tx('모바일', 'Mobile')}</span></button>}
           <button onClick={() => setPalette(true)} title={tx('빠른 이동 (⌘K · Ctrl+K)', 'Quick jump (⌘K)')}><Search size={18} /><span>{tx('빠른 이동', 'Jump')}</span></button>
           <a href="#/mine" className={hash.route === 'mine' ? 'on' : ''} title="내 서랍 · 폴더 · 오답 노트"><Star size={18} /><span>{tx('내 서랍', 'My drawer')}</span></a>
           <button onClick={nextTheme} title={themeLabel}><ThemeIcon size={18} /><span>{tx({ auto: '자동', dark: '어둡게', light: '밝게' }[prefs.theme], { auto: 'Auto', dark: 'Dark', light: 'Light' }[prefs.theme])}</span></button>
@@ -257,10 +246,7 @@ function Dictionary({ drawer, pick, group, setGroup, q, setQ, onOpen, dex }: Dic
   const team = usePrefs().team
   const found = useMemo(() => {
     if (!q.trim()) return null
-    const t = q.trim().replace(/\s/g, '')
-    const mine = Object.entries(team).filter(([, names]) => names.some((n) => n.replace(/\s/g, '').includes(t))).map(([id]) => byId.get(id)).filter(Boolean) as Entry[]
-    const rest = search(q).filter((e) => !mine.includes(e))
-    return [...mine, ...rest]
+    return findCards(q, team)
   }, [q, team])
   const [foundIn, setFoundIn] = useState<DrawerId | 'all'>('all')
   const [allFound, setAllFound] = useState(false)
@@ -460,7 +446,7 @@ function Sheet({ id, onOpen, onClose }: { id: string | null; onOpen: (id: string
   }
 
   // 배포된 사이트에서는 미리보기 그림이 붙는 c/<id>.html 주소를, 개발 서버에서는 바로 가는 주소를 복사해요
-  const link = () => e && copyText(`${location.origin}${location.pathname}${import.meta.env.DEV ? `#/w/${e.id}` : `c/${e.id}.html`}`, tx('카드 링크를 복사했어요. 메신저에 붙이면 그림이 같이 떠요.', 'Link copied.'))
+  const link = () => e && copyText(`${siteUrl()}${import.meta.env.DEV ? `#/w/${e.id}` : `c/${e.id}.html`}`, tx('카드 링크를 복사했어요. 메신저에 붙이면 그림이 같이 떠요.', 'Link copied.'))
   const codeCopy = (kind: string, make: (pv: HTMLElement) => string) => grab((pv) => copyText(make(pv), tx(`${kind} 코드를 복사했어요.`, `${kind} copied.`)))
   const inCompare = e ? prefs.compare.includes(e.id) : false
 
@@ -580,7 +566,7 @@ function Sheet({ id, onOpen, onClose }: { id: string | null; onOpen: (id: string
                     <button role="menuitem" onClick={link}><Link2 size={16} />{tx('링크 복사', 'Copy link')}</button>
                     <button role="menuitem" onClick={() => grab((pv) => { downloadShareCard(pv, e); say(tx('공유 이미지를 내려받았어요. 메신저나 SNS에 붙여 보세요.', 'Share image saved.')) })}><Download size={16} />{tx('공유 이미지 저장', 'Save share image')}</button>
                     <button role="menuitem" onClick={() => speak(`${e.ko}. ${prefs.lang === 'en' && DESC_EN[e.id] ? DESC_EN[e.id] : e.desc}`, prefs.lang)}><Volume2 size={16} />{tx('소리로 듣기', 'Read aloud')}</button>
-                    {e.vs && <a role="menuitem" href={`#/vs/${e.id}/${e.vs[0].id}`}><Columns3 size={16} />{tx(`${byId.get(e.vs[0].id)!.ko}와 나란히 보기`, 'Side by side')}</a>}
+                    {e.vs && <a role="menuitem" href={`#/vs/${e.id}/${e.vs[0].id}`}><Columns3 size={16} />{tx(`${josa(byId.get(e.vs[0].id)!.ko, '과', '와')} 나란히 보기`, 'Side by side')}</a>}
                     {e.id !== 'drawer' && e.id !== 'bottom-sheet' && <button role="menuitem" onClick={() => onOpen(matchMedia('(max-width: 839px)').matches ? 'bottom-sheet' : 'drawer')}><HelpCircle size={16} />{tx('이 창은 이름이 뭘까요?', 'What is this panel?')}</button>}
                     <a role="menuitem" href={issueUrl('bug', `[고장] ${e.ko} 카드`, { where: `카드 · ${e.ko} (${e.id})`, env: navigator.userAgent.slice(0, 200) })} target="_blank" rel="noopener noreferrer"><Flag size={16} />{tx('그림이 이상해요', 'Report a problem')}</a>
                   </div>

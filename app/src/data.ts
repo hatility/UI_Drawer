@@ -1162,6 +1162,13 @@ export function search(query: string, list: Entry[] = ENTRIES, alts = true): Ent
   return [...found, ...new Set(more)]
 }
 
+/** 찾기 칸에서 쓰는 찾기: 우리 팀이 부르는 이름으로 적은 카드를 맨 앞에 */
+export function findCards(query: string, team: Record<string, string[]>): Entry[] {
+  const t = query.trim().replace(/\s/g, '')
+  const mine = Object.entries(team).filter(([, names]) => names.some((n) => n.replace(/\s/g, '').includes(t))).map(([id]) => byId.get(id)).filter(Boolean) as Entry[]
+  return [...mine, ...search(query).filter((e) => !mine.includes(e))]
+}
+
 /** 사람들이 흔히 부르는 다른 말 → 사전의 이름 */
 export const SYNONYMS: Record<string, string[]> = {
   팝업: ['모달', '오늘 하루 보지 않기'], 팝업창: ['모달'], 알림창: ['토스트', '스낵바', '얼럿'], 경고창: ['얼럿'], 확인창: ['얼럿', '팝 확인'],

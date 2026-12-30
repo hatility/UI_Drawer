@@ -104,7 +104,7 @@ export function downloadShareCard(pv: HTMLElement, e: { id: string; ko: string; 
     g.fillStyle = v('--md-on-surface', '#191c1b'); g.font = font('500 54px'); let y = wrap(e.ko, x, 215, max, 64, 2)
     g.fillStyle = v('--md-on-surface-variant', '#3f4946'); g.font = font('400 28px'); g.fillText(e.en, x, y + 4); y += 60
     g.fillStyle = v('--md-on-surface', '#191c1b'); g.font = font('400 24px'); wrap(e.desc, x, y + 10, max, 36, 4)
-    g.fillStyle = v('--md-on-surface-variant', '#3f4946'); g.font = font('400 20px'); g.fillText(`${location.host}${location.pathname}#/w/${e.id}`, x, H - 56)
+    g.fillStyle = v('--md-on-surface-variant', '#3f4946'); g.font = font('400 20px'); g.fillText(`${location.host}/#/w/${e.id}`, x, H - 56)
     c.toBlob((b) => b && save(b, `ui-drawer-${e.id}-share.png`))
   }
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardSVG(pv))

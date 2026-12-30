@@ -58,7 +58,7 @@
 .hm-drawers h3 { margin: 0 0 10px; font: 500 14px/20px var(--font); color: var(--md-primary); }
 
 @media (max-width: 1099px) {
-  .hh { grid-template-columns: 1fr; padding: 32px 24px 0; }
+  .hh { grid-template-columns: minmax(0, 1fr); padding: 32px 24px 0; }
   .hh-copy { padding-bottom: 0; }
   .hm-row { grid-template-columns: 1fr; }
 }
@@ -68,7 +68,9 @@
 @media (max-width: 599px) {
   .home { gap: 28px; padding-top: 8px; }
   .hh { gap: 20px; padding: 24px 16px 0; border-radius: var(--md-shape-l); }
+  .hh h1 { font-size: clamp(23px, 7.4vw, 30px); }
   .hh-search { height: 48px; }
+  .hh-search input { text-overflow: ellipsis; }
   .hh-search .btn { height: 36px; padding: 0 14px; }
   .hm-card { padding: 18px 16px; border-radius: var(--md-shape-l); }
   .today-pv { height: 180px; }

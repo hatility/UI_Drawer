@@ -32,8 +32,9 @@ export const probe = () => {
       if (lines > 1 && t.length / lines < 3) out.push(`찌그러진 글자 ${nm(el)} ${lines}줄 “${tx(el)}”`)
     }
   }
-  // 누르는 것끼리 겹침
+  // 누르는 것끼리 겹침 (스크롤 칸에 가려진 부분은 빼고 보이는 만큼만 재요)
+  const seen = (el) => { let { left, right, top, bottom } = el.getBoundingClientRect(); for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowY !== 'visible') { const q = p.getBoundingClientRect(); left = Math.max(left, q.left); right = Math.min(right, q.right); top = Math.max(top, q.top); bottom = Math.min(bottom, q.bottom) } return { left, right, top, bottom } }
   const hit = all.filter((e) => e.matches('button,a[href],input,select,textarea') && getComputedStyle(e).position !== 'fixed' && !e.closest('.rail,.topbar,.cmp-tray,.sheet,.dict-bar'))
-  for (let i = 0; i < hit.length; i++) { const a = hit[i].getBoundingClientRect(); for (let j = i + 1; j < Math.min(hit.length, i + 14); j++) { if (hit[i].contains(hit[j]) || hit[j].contains(hit[i])) continue; const b = hit[j].getBoundingClientRect(); const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (w > 6 && h > 6) out.push(`겹침 ${nm(hit[i])} “${tx(hit[i])}” × ${nm(hit[j])} “${tx(hit[j])}” ${Math.round(w)}×${Math.round(h)}`) } }
+  for (let i = 0; i < hit.length; i++) { const a = seen(hit[i]); for (let j = i + 1; j < Math.min(hit.length, i + 14); j++) { if (hit[i].contains(hit[j]) || hit[j].contains(hit[i])) continue; const b = seen(hit[j]); const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (w > 6 && h > 6) out.push(`겹침 ${nm(hit[i])} “${tx(hit[i])}” × ${nm(hit[j])} “${tx(hit[j])}” ${Math.round(w)}×${Math.round(h)}`) } }
   return [...new Set(out)]
 }

@@ -175,3 +175,20 @@ test('카드 그림의 값은 장면 틀이 그릴 수 있는 값이에요', asy
   }
   expect(bad).toEqual([])
 })
+
+test('기기 나눔(device.js): 손가락 기기는 /m/, PC 는 /, 보던 곳(# 뒤)은 그대로', async () => {
+  const { readFileSync } = await import('node:fs')
+  const code = readFileSync(new URL('../public/device.js', import.meta.url), 'utf8')
+  const run = (pathname: string, hash: string, touch: boolean, pick?: string) => {
+    let to = ''
+    const store = (v?: string) => ({ getItem: () => v ?? null, setItem: () => {} })
+    new Function('location', 'matchMedia', 'sessionStorage', 'localStorage', code)({ pathname, hash, search: '', replace: (u: string) => { to = u } }, () => ({ matches: touch }), store(), store(pick))
+    return to
+  }
+  expect(run('/', '#/w/toast', true)).toBe('/m/#/w/toast')
+  expect(run('/m/', '#/w/toast', false)).toBe('/#/w/toast')
+  expect(run('/m', '', true)).toBe('/m/')
+  expect(run('/m/', '', false)).toBe('') // PC 에서 직접 적어 연 구경은 그대로
+  expect(run('/', '#/dict', true, 'pc')).toBe('') // 휴대폰에서 PC 화면을 골랐을 때
+  expect(run('/', '', false)).toBe(''); expect(run('/m/', '#/mine', true)).toBe('')
+})

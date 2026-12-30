@@ -6,16 +6,18 @@ import { SCAN_RULES, bookmarklet, uiTags } from './scan'
 import { ENTRIES, byId } from './data'
 import { getPrefs, setPrefs, usePrefs } from './prefs'
 import { copyText, say } from './snack'
+import { siteUrl as base } from './about'
 import { Stage } from './kit/stage'
 import { Bar, Window } from './kit/window'
 import type { Act } from './kit/act'
 import './tags.css'
 
-const base = () => `${location.origin}${location.pathname}`
 /** 내 규칙까지 담은 북마크 주소 */
 const bm = () => bookmarklet(base(), getPrefs().rules.filter(([, id]) => byId.has(id)).map(([sel, id]) => [sel, id, byId.get(id)!.ko]))
 
 export function Tags() {
+  // 손가락으로 쓰는 기기는 북마크 막대에 끌어다 놓을 수 없어서, 주소를 복사해 붙이는 방법부터 보여 줘요
+  const touch = matchMedia('(pointer: coarse)').matches
 
   return (
     <div className="tg">
@@ -23,12 +25,26 @@ export function Tags() {
         <span className="tg-badge">UI Drawer에만 있는 기능</span>
         <h1>어디서나 이름표</h1>
         <p>북마크 하나로 <b>아무 웹사이트에서나</b> 화면 속 UI에 이름표를 붙여요. 이름표를 누르면 UI Drawer 사전이 열려요.</p>
-        <div className="tg-top"><BmLink /><span>왼쪽 버튼을 북마크 막대로 끌어다 놓으세요. 잘 안 되면 아래 ‘북마크로 추가하는 방법’을 봐 주세요.</span></div>
+        {!touch && <div className="tg-top"><BmLink /><span>왼쪽 버튼을 북마크 막대로 끌어다 놓으세요. 잘 안 되면 아래 ‘북마크로 추가하는 방법’을 봐 주세요.</span></div>}
       </header>
 
       <div className="tg-hero"><TagsStage /></div>
 
       <ol className="tg-steps">
+        {touch ? <>
+        <li>
+          <b><Copy size={18} />북마크 주소 복사하기</b>
+          <button className="btn" onClick={() => copyText(bm(), '북마크 주소를 복사했어요.')}><Copy size={18} />북마크 주소 복사</button>
+        </li>
+        <li>
+          <b><Bookmark size={18} />북마크에 붙여 넣기</b>
+          <p>아무 페이지나 북마크한 다음 수정을 눌러요. 이름은 uitag, 주소는 복사한 주소로 바꿔요.</p>
+        </li>
+        <li>
+          <b><MousePointerClick size={18} />보고 싶은 사이트에서 누르기</b>
+          <p>안드로이드는 주소창에 uitag를 쳐서 나온 북마크를, 아이폰은 책갈피 목록에서 uitag를 눌러요.</p>
+        </li>
+        </> : <>
         <li>
           <b><Bookmark size={18} />북마크 막대에 끌어다 놓기</b>
           <p>아래 버튼을 브라우저의 북마크 막대로 끌어다 놓아요.</p>
@@ -38,21 +54,22 @@ export function Tags() {
           <b><MousePointerClick size={18} />보고 싶은 사이트에서 누르기</b>
           <p>쇼핑몰이든 뉴스 사이트든 북마크를 누르면 탭, 검색바, 카드, 체크박스 같은 이름표가 붙어요.</p>
         </li>
+        </>}
         <li>
           <b><Tag size={18} />이름표를 눌러 사전 열기</b>
-          <p>이름표를 누르면 그 UI의 사전 카드가 새 창으로 열려요. 한 번 더 누르거나 <kbd>Esc</kbd> 를 누르면 떼어져요.</p>
+          <p>이름표를 누르면 그 UI의 사전 카드가 새 창으로 열려요. {touch ? '북마크를 한 번 더 누르면 떼어져요.' : <>한 번 더 누르거나 <kbd>Esc</kbd> 를 누르면 떼어져요.</>}</p>
         </li>
       </ol>
 
       <div className="tg-try">
         <button className="btn" onClick={() => uiTags(SCAN_RULES, base(), true)}><Tag size={18} />이 페이지에서 먼저 해 보기</button>
-        <button className="btn-text" onClick={() => copyText(bm(), '북마크 주소를 복사했어요.')}><Copy size={16} />북마크 주소 복사</button>
+        {!touch && <button className="btn-text" onClick={() => copyText(bm(), '북마크 주소를 복사했어요.')}><Copy size={16} />북마크 주소 복사</button>}
       </div>
       <details className="tg-ways tg-fold">
-        <summary><h2>북마크로 추가하는 방법</h2></summary>
+        <summary><h2>{touch ? '컴퓨터에서 쓰기' : '북마크로 추가하는 방법'}</h2></summary>
         <div className="tg-way">
           <b>1. 끌어다 놓기</b>
-          <p>위 <b>UI 이름표</b> 버튼을 북마크 막대로 끌어다 놓아요. 북마크 막대는 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (맥 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>)로 켜요.</p>
+          <p>{touch ? '컴퓨터에서 이 화면을 열고 ' : '위 '}<b>UI 이름표</b> 버튼을 북마크 막대로 끌어다 놓아요. 북마크 막대는 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (맥 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>)로 켜요.</p>
         </div>
         <div className="tg-way">
           <b>2. 직접 만들기 (끌어다 놓기가 안 될 때)</b>

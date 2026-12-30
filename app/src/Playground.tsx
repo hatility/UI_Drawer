@@ -165,7 +165,7 @@ export function Playground({ onOpen, onSee, show, showKey }: { onOpen: (id: stri
   // 지금 화면에 있는 UI 목록 (data-ui 로 셈)
   const [uiList, setUiList] = useState<string[]>([])
   const [uiOpen, setUiOpen] = useState(false)
-  useEffect(() => { const t = setTimeout(() => setUiList([...new Set([...(body.current?.querySelectorAll<HTMLElement>('[data-ui]') ?? [])].map((el) => el.dataset.ui!))].filter((id) => byId.has(id))), 700); return () => clearTimeout(t) }, [site, device, bad])
+  useEffect(() => { const t = setTimeout(() => setUiList([...new Set([...((device === 'mobile' ? document.querySelector('.mb') : body.current)?.querySelectorAll<HTMLElement>('[data-ui]') ?? [])].map((el) => el.dataset.ui!))].filter((id) => byId.has(id))), 700); return () => clearTimeout(t) }, [site, device, bad])
   // 더보기 메뉴: 메뉴 밖을 누르거나 Esc 를 누르면 닫혀요
   const moreRef = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
@@ -323,7 +323,7 @@ export function Playground({ onOpen, onSee, show, showKey }: { onOpen: (id: stri
           <div className="pg-guide-copy">
             <h2 id="pg-guide-h">체험관은 이렇게 써요</h2>
             <ol>
-              <li>위 오른쪽 ‘이름표’를 켜면 화면 속 UI마다 이름이 붙어요.</li>
+              <li>‘이름표’를 켜면 화면 속 UI마다 이름이 붙어요.</li>
               <li>이름표를 누르면 그 UI의 사전 카드가 열려요.</li>
               <li>‘사이트’ 메뉴에서 빵집, 은행, 쇼핑몰, 문서 편집기, 길 찾기 같은 사이트를 바꿔 가며 눌러 보세요.</li>
             </ol>

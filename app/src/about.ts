@@ -3,6 +3,8 @@ export const AUTHOR = { name: '이명균', url: 'https://github.com/aodrha03' }
 export const ORG = { name: 'hatility (하틸리티)', url: 'https://github.com/hatility' }
 /** 하틸리티 메인 홈페이지: 푸터의 ‘하틸리티가 만든 상자’ 칩이 가는 곳 */
 export const HATILITY_HOME = 'https://hatility.hyidc.co.kr/'
+/** 나눔 링크의 앞부분. 휴대폰 화면(/m/)에서 복사해도 늘 첫 주소로 써요 (받는 기기에 맞는 화면은 device.js 가 골라요) */
+export const siteUrl = () => `${location.origin}/`
 export const REPO = 'https://github.com/hatility/UI_Drawer'
 /** 푸터 ‘만든 곳’ 한 줄 (My Pick · 그려봄과 같은 문구) */
 export const ORG_LINE = '필요한 사람이 바로 열어 쓸 수 있는 작은 웹 서비스를 만드는 공방이에요.'

@@ -2,7 +2,8 @@
 .ps .ss-stage { overflow: hidden; --ss-accent: var(--md-primary); --ss-font: var(--font); --ss-canvas: transparent; background: transparent; }
 /* 창 하나가 오른쪽 · 아래로 흘러 나가고(corner bleed), 안을 반으로 나눠 같은 행동의 결과를 비교해요 */
 .ps .ps-win { position: absolute; left: 40px; top: 40px; width: 720px; height: 400px; }
-.ps .ps-split { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
+/* width: scenes.css 의 카드 그림 .ps-split(88%)과 이름이 겹쳐서 되돌려요 */
+.ps .ps-split { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100%; }
 .ps .ps-half { position: relative; min-width: 0; overflow: hidden; --in: 20px; }
 .ps .ps-half + .ps-half { box-shadow: inset 1px 0 0 #ead6d0; }
 .ps .ps-b { --in-r: 60px; }
@@ -39,7 +40,7 @@
 .ps .ps-toggle i { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: translate 0.2s; will-change: transform; }
 .ps .ps-toggle[data-on] { background: #8f4c38; }
 .ps .ps-toggle[data-on] i { translate: 18px 0; }
-.ps .ps-note { display: block; margin: 16px var(--in) 0; color: #53433f; }
+.ps .ps-note { display: block; margin: 16px var(--in) 0; padding: 0; background: none; color: #53433f; font-weight: 400; }
 .ps .ps-rest { position: absolute; left: 344px; top: 300px; width: 1px; height: 1px; }
 /* 휴대폰: 휴대폰 틀 안을 위 · 아래로 나눠요. 휴대폰은 가운데, 아래로 흘러 나가요 */
 .ps .ps-phone { position: absolute; left: 29px; top: 24px; }

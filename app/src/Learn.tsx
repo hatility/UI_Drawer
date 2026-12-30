@@ -6,6 +6,7 @@ import { ENTRIES, byId, josa, type Entry } from './data'
 import { Preview } from './Preview'
 import { BASIC, DARK_FIX, MISNAMES, tellOf } from './lore'
 import { copyText } from './snack'
+import { siteUrl } from './about'
 import { quizResult, usePrefs } from './prefs'
 import { Stage } from './kit/stage'
 import { Bar, Window } from './kit/window'
@@ -357,7 +358,7 @@ function Speed({ onOpen, duel }: { onOpen: (id: string) => void; duel: string })
     return () => clearInterval(t)
   }, [i, qs.length])
   const answer = (id: string) => { if (id === qs[i].ans.id) setScore((n) => n + 1); setI((n) => n + 1) }
-  const link = `${location.origin}${location.pathname}#/learn/duel/${seed}-${score}`
+  const link = `${siteUrl()}#/learn/duel/${seed}-${score}`
   if (i < 0) return (
     <section className="ln-quiz">
       <p className="ln-q">그림을 보고 {SPEED_SEC}초 안에 이름을 골라요. 모두 10문제예요.{their?.score != null && <> 친구가 보낸 대결이에요. 친구는 <b>{their.score}점</b>을 받았어요.</>}</p>

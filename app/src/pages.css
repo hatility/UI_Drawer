@@ -1,4 +1,4 @@
-.pg-page { display: grid; gap: 28px; padding-top: 24px; }
+.pg-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 24px; }
 .pg-page-head h1 { margin: 0 0 6px; font: 400 32px/40px var(--font); }
 .pg-page-head p { margin: 0; color: var(--md-on-surface-variant); }
 .pg-sec h2 { margin: 0 0 12px; font: 400 22px/28px var(--font); }
@@ -128,3 +128,9 @@
   .about-ways, .about-promise { grid-template-columns: 1fr; }
 }
 .about-made > div > a { display: inline-block; padding: 6px 4px; margin: -6px -4px; border-radius: 8px; }
+/* 휴대폰: 새 폴더 칸은 한 줄을 다 써요 */
+@media (max-width: 599px) {
+  .pg-page { gap: 20px; padding-top: 12px; }
+  .folder-bar form { flex: 1 1 100%; margin: 0; }
+  .folder-bar input { flex: 1; width: 0; min-width: 0; height: 44px; padding: 0 16px; }
+}

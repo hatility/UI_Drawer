@@ -18,7 +18,7 @@ const SIZES = [[1280, 800], [390, 844]]
 mkdirSync(OUT, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch())
 for (const [w, h] of SIZES) {
-  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, reducedMotion: 'reduce' })
+  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, reducedMotion: 'reduce', hasTouch: w < 500, isMobile: w < 500 }) // 390 은 휴대폰 화면(/m/)으로 가요
   // 처음 안내 창이 가리지 않게
   await page.addInitScript(() => { localStorage.setItem('ui-drawer-guide-seen', '1'); localStorage.setItem('ui-drawer-welcome-seen', '1') })
   for (const [name, hash] of SHOTS) {

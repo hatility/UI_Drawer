@@ -1,7 +1,7 @@
 // 레일 아래쪽에서 들어가는 화면들: 내 서랍(#/mine) · 비교(#/compare) · 새 소식(#/news)
 import { useState } from 'react'
 import { BookOpen, Copy, Download, FolderPlus, GraduationCap, Link2, MousePointerClick, Sparkles, Tag, Trash2, Upload, X } from 'lucide-react'
-import { DRAWERS, ENTRIES, FAMILIES, byId, inDrawer, type Entry } from './data'
+import { DRAWERS, ENTRIES, FAMILIES, byId, inDrawer, josa, type Entry } from './data'
 import { DrawerTiles } from './DrawerTiles'
 import { Grid } from './Grid'
 import { Preview } from './Preview'
@@ -13,7 +13,7 @@ import { PairStage, pairKind } from './PairStage'
 import { NewsStage } from './NewsStage'
 import { copyText, say } from './snack'
 import { useTx } from './i18n'
-import { AUTHOR, ORG, REPO, issueUrl } from './about'
+import { AUTHOR, ORG, REPO, issueUrl, siteUrl } from './about'
 import './pages.css'
 
 type Open = { onOpen: (id: string) => void; dex: Set<string> }
@@ -250,7 +250,7 @@ export function News({ onOpen, dex }: Open) {
 
 /** 폴더를 주소에 담아 보내요 (서버 없이). 받는 쪽은 #/share/… 를 열면 폴더로 들어가요 */
 export const shareLink = (name: string, ids: string[]) =>
-  `${location.origin}${location.pathname}#/share/${encodeURIComponent(JSON.stringify({ n: name, i: ids.slice(0, 200) }))}`
+  `${siteUrl()}#/share/${encodeURIComponent(JSON.stringify({ n: name, i: ids.slice(0, 200) }))}`
 export function readShare(arg: string): { n: string; i: string[] } | null {
   try {
     const d = JSON.parse(decodeURIComponent(arg))
@@ -285,12 +285,12 @@ export function Versus({ a, b, onOpen }: { a: string; b: string; onOpen: (id: st
   return (
     <div className="pg-page">
       <header className="pg-page-head">
-        <h1>{A.ko}와 {B.ko}</h1>
-        <p>생김새가 비슷해서 자주 헷갈리는 둘이에요. 그림에 마우스를 올리면 같이 움직여요.</p>
+        <h1>{josa(A.ko, '과', '와')} {B.ko}</h1>
+        <p>생김새가 비슷해서 자주 헷갈리는 둘이에요. 그림을 {matchMedia('(hover: hover)').matches ? '가리키면' : '누르면'} 같이 움직여요.</p>
       </header>
       {tell && <p className="vs-tell">{tell}</p>}
       {pairKind(a, b) && <div className="vs-stage"><PairStage kind={pairKind(a, b)!} /></div>}
-      <div className="vs-page vs-pair" tabIndex={0} aria-label={`${A.ko}와 ${B.ko} 나란히 보기`}>
+      <div className="vs-page vs-pair" tabIndex={0} aria-label={`${josa(A.ko, '과', '와')} ${B.ko} 나란히 보기`}>
         {[A, B].map((x, i) => (
           <article key={x.id} className="vs-col">
             <div className="vs-col-pv"><Preview id={x.id} size="large" /></div>
@@ -302,7 +302,7 @@ export function Versus({ a, b, onOpen }: { a: string; b: string; onOpen: (id: st
         ))}
       </div>
       <div className="mine-tools">
-        <button className="btn-text" onClick={() => copyText(`${location.origin}${location.pathname}#/vs/${a}/${b}`, '나란히 보기 링크를 복사했어요.')}><Link2 size={16} />이 비교 링크 복사</button>
+        <button className="btn-text" onClick={() => copyText(`${siteUrl()}#/vs/${a}/${b}`, '나란히 보기 링크를 복사했어요.')}><Link2 size={16} />이 비교 링크 복사</button>
         <a className="btn-text" href={`#/vs/${b}/${a}`}>좌우 바꾸기</a>
       </div>
     </div>

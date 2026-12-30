@@ -18,6 +18,7 @@ docker compose up -d --build   # http://localhost:8081
 ```
 
 - 사전 내용: `src/data.ts` (카드 하나 = 항목 하나)
+- 휴대폰 · 태블릿 화면: `m/index.html` · `src/m/` → 주소 `/m/`. 기기에 맞는 쪽으로 보내는 것은 `public/device.js` (주소의 # 뒤는 PC 와 같아요)
 - 카드 그림: `src/Preview.tsx` · `src/preview.css`
 - 체험관: `src/Playground.tsx` — 사이트 UI 에 `data-ui="<사전 id>"` 를 달면 이름표가 붙어요
 - 첫 화면 그림: `src/HeroStage.tsx` (Stageshow `Stage`)

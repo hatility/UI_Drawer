@@ -158,7 +158,7 @@
 .pg-danger { color: var(--b-error) !important; }
 
 /* 본문 */
-.pg-main { padding: 12px 24px 40px; display: grid; gap: 20px; }
+.pg-main { padding: 12px 24px 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .pg-crumb { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--b-muted); }
 .pg-crumb button { color: var(--b-muted); }
 .pg-crumb button:hover { text-decoration: underline; }
@@ -398,6 +398,10 @@
 }
 @container site (max-width: 480px) {
   .pg-logo { font-size: 16px; }
+  /* 좁으면 찾기 칸을 아랫줄로 (한 줄에 다 넣으면 칸이 찌그러져요) */
+  .pg-header-in { flex-wrap: wrap; height: auto; padding: 6px 14px 10px; gap: 4px 10px; }
+  .pg-gnb { height: 44px; margin-right: auto; }
+  .pg-search { order: 1; flex: 1 1 100%; }
   .pg-seg button { width: 70px; }
   .pg-seg-k { width: 70px; translate: calc(var(--i) * 70px) 0; }
   .pg-slider input { width: 100px; }
@@ -497,3 +501,30 @@
 @media (max-width: 839px) { .pg-bar { position: relative; } .pg-uilist { position: static; } .pg-uilist-pop { left: 0; right: 0; width: auto; } }
 /* 닫힌 메뉴가 좁은 휴대폰에서 화면 폭을 늘리지 않게 */
 :is(.pg-more, .pg-uilist):not([open]) > div { display: none; }
+/* 휴대폰: 안내는 글만, 도구는 두 줄로 (첫 화면에서 체험할 사이트가 바로 보이게) */
+@media (max-width: 599px) {
+  .pg-guide { margin: 4px 0 8px; padding: 16px; border-radius: var(--md-shape-l); }
+  .pg-guide-art { display: none; }
+  .pg-guide-copy { gap: 8px; }
+  .pg-guide-copy h2 { font-size: 18px; line-height: 24px; }
+  .pg-guide-copy ol { font-size: 14px; line-height: 20px; }
+  .pg { padding-top: 4px; }
+  .pg-bar { gap: 8px; padding: 4px 0 10px; }
+  .pg-bar-top { flex: 1 1 0; width: auto; gap: 10px; }
+  .pg-hint, .pg-site-pick > span { display: none; }
+  .pg-last { display: block; overflow: hidden; height: 36px; padding: 0 12px; text-overflow: ellipsis; font-size: 0; line-height: 36px; }
+  .pg-last b { font-size: 14px; }
+  .pg-uilist { order: 1; }
+  .pg-bar > :is(.pg-site-pick, .pg-more, .pg-switch-label, .pg-mission) { order: 2; }
+  .pg-bar::after { content: ''; order: 1; flex: 1 0 100%; margin-top: -8px; }
+  .pg-site-pick { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+  .pg-site-pick select { width: 100%; }
+  .pg-bar :is(.pg-style, .pg-more summary, .pg-uilist summary, .pg-switch-label) { height: 44px; }
+  .pg-mobile-hints button { padding: 0 10px; font-size: 13px; }
+}
+@media (max-width: 359px) {
+  .pg-bar > .pg-switch-label { gap: 4px; padding: 0; }
+  .pg-switch-label > svg { display: none; }
+  .pg-more summary { padding: 0 10px; }
+  .pg-site-pick select { padding: 0; }
+}
