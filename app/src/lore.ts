@@ -1,4 +1,5 @@
 // 카드에 덧붙이는 이야기: 난이도 · 한국 앱에 많은 UI · 변천사와 계보 · 흔한 실수 · 다른 곳에서 부르는 이름 · 자주 틀리는 이름
+import { HOW } from './how'
 import { ENTRIES, byId, type DrawerId, type Entry } from './data'
 
 // ─── 난이도: 입문(꼭 아는 30장) · 중급(헷갈리는 짝이 있는 부품) · 전문가(나머지) ───
@@ -47,7 +48,7 @@ const MISTAKES: Partial<Record<DrawerId, string[]>> = {
   spacing: ['간격을 눈대중으로 13px, 17px 처럼 제각각 줘요', '제목이 아래 글보다 위 글에 더 가까워요'],
   voice: ['고를 것을 한꺼번에 여러 개 읽어 줘요', '못 알아들으면 같은 말만 되풀이해요'],
 }
-export const mistakesOf = (d: DrawerId) => MISTAKES[d] ?? ['한 화면에 강조를 너무 많이 줘서 아무것도 강조되지 않아요', '휴대폰 폭에서 확인을 안 해요']
+export const mistakesOf = (id: string, d: DrawerId) => HOW[id]?.[1] ?? MISTAKES[d] ?? ['한 화면에 강조를 너무 많이 줘서 아무것도 강조되지 않아요', '휴대폰 폭에서 확인을 안 해요']
 
 // ─── 다른 곳에서 부르는 이름: [피그마 · 머티리얼, iOS, HTML · 웹] ───
 export const NAMES: Record<string, [string, string, string]> = {

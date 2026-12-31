@@ -1,0 +1,21 @@
+/* 오늘 복습: 상자는 누르는 것에만. 좁으면 한 줄, 700px 부터 그림과 보기 두 칸 */
+.rv { max-width: 1000px; margin: 0 auto; padding: 16px 0 32px; }
+.rv :is(h1, h2, p, ol, ul) { margin: 0; padding: 0; list-style: none; } .rv h1 { font: 700 26px/34px var(--font); outline: 0; word-break: keep-all; }
+.rv header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 14px; } .rv h2 { font: 500 17px/24px var(--font); word-break: keep-all; }
+.rv ol { flex: none; display: flex; gap: 6px; } .rv ol li { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--md-outline); } .rv ol .now { box-shadow: inset 0 0 0 3px var(--md-primary); } .rv ol .ok { background: var(--md-primary); box-shadow: none; } .rv ol .no { background: var(--md-error); box-shadow: none; }
+.rv-pic { height: 240px; overflow: hidden; border-radius: 16px; background: var(--md-surface-container-low); }
+.rv-why { padding: 14px 0 10px !important; color: var(--md-on-surface-variant); font-size: 14px; line-height: 20px; }
+.rv-opts { display: grid; gap: 8px; }
+.rv-opts button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 8px 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--md-outline-variant); font: 600 16px/22px var(--font); text-align: left; }
+.rv-opts button:not(:disabled):hover { background: var(--md-surface-container-low); }
+.rv-opts .ok { background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: none; } .rv-opts .no { box-shadow: inset 0 0 0 2px var(--md-error); color: var(--md-error); }
+.rv-tell { padding: 14px 0 !important; color: var(--md-on-surface-variant); line-height: 24px; } .rv-tell b { color: var(--md-on-surface); }
+.rv-next { width: 100%; height: 50px; border-radius: 14px; background: var(--md-primary); color: var(--md-on-primary); font: 600 16px/24px var(--font); text-align: center; }
+.rv-end { max-width: 640px; } .rv-end > p { padding: 6px 0 14px; color: var(--md-on-surface-variant); }
+.rv-end button { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 10px 0; text-align: left; } .rv-end li + li { border-top: 1px solid var(--md-outline-variant); }
+.rv-end button > span:nth-child(2) { display: grid; gap: 1px; } .rv-end b { font: 600 16px/22px var(--font); } .rv-end small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--md-on-surface-variant); font-size: 13.5px; line-height: 19px; }
+.rv-end em { display: inline-flex; align-items: center; gap: 4px; font: 500 14px/20px var(--font); white-space: nowrap; } .rv-end em.ok { color: var(--md-primary); } .rv-end em.no { color: var(--md-error); }
+/* 사파리는 zoom 으로 줄인 글자를 9px 밑으로 안 줄여서 scale 로 줄여요 (236×152 → 92×59) */
+.rv-thumb { display: block; height: 59px; overflow: hidden; border-radius: 10px; background: var(--md-surface-container-low); } .rv-thumb .pv--card.ss-stage { zoom: 1; width: 236px; height: 152px; transform: scale(0.3899); transform-origin: 0 0; }
+@media (min-width: 700px) { .rv:not(.rv-end) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); column-gap: 24px; } .rv > :is(h1, header) { grid-column: 1 / -1; } .rv-pic { height: 340px; } .rv-why { padding-top: 0 !important; } }
+@media (max-width: 699px) and (max-height: 700px) { .rv { padding-top: 4px; } .rv-pic { height: 180px; } .rv-opts button { min-height: 46px; } }

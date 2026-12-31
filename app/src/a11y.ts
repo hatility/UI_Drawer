@@ -1,5 +1,6 @@
 // 카드마다 보여 주는 접근성 점검표. 서랍별 기본 + 자주 쓰는 카드는 따로.
 import type { DrawerId } from './data'
+import { HOW } from './how'
 
 const BY_DRAWER: Partial<Record<DrawerId, string[]>> = {
   feedback: ['스크린리더가 읽도록 role="status", role="alert" 를 달아요', '저절로 사라지는 알림은 5초 넘게 보여 줘서 읽을 시간을 줘요', '중요한 알림을 색만으로 구분하지 않아요'],
@@ -37,9 +38,9 @@ const BY_ID: Record<string, string[]> = {
   'date-picker': ['날짜를 직접 적을 수도 있게 해요', '방향키로 날짜를 옮겨요'],
   'emoji-reaction': ['반응 이모지마다 이름을 붙여 읽어 줘요(aria-label="좋아요")'],
 }
-export const a11yTips = (id: string, drawer: DrawerId) => BY_ID[id] ?? BY_DRAWER[drawer] ?? ['키보드만으로 쓸 수 있는지 확인해요', '초점이 잘 보이는지 확인해요', '명암 대비가 충분한지 확인해요']
+export const a11yTips = (id: string, drawer: DrawerId) => HOW[id]?.[2] ?? BY_ID[id] ?? BY_DRAWER[drawer] ?? ['키보드만으로 쓸 수 있는지 확인해요', '초점이 잘 보이는지 확인해요', '명암 대비가 충분한지 확인해요']
 
-/** 잘 만드는 법: 서랍별로 디자이너 · 개발자가 자주 놓치는 것 */
+/** 잘 만드는 법: 카드에 맞는 글(how.ts)이 없으면 서랍별로 디자이너 · 개발자가 자주 놓치는 것 */
 const MAKE: Partial<Record<DrawerId, string[]>> = {
   feedback: ['알림은 한 번에 하나만 띄우고, 여러 개면 차례로 보여 줘요', '무슨 일이 있었는지와 다음에 할 일을 한 문장에 담아요', '되돌릴 수 있으면 ‘실행 취소’를 붙여요'],
   input: ['라벨은 칸 위에 두고, 예시는 자리표시 글자로 보여 줘요', '틀린 순간이 아니라 칸을 떠날 때 알려 줘요', '휴대폰에서는 알맞은 키보드(inputmode)가 뜨게 해요'],
@@ -57,4 +58,4 @@ const MAKE: Partial<Record<DrawerId, string[]>> = {
   voice: ['한 번에 한 가지만 묻고 답은 짧게 해요', '못 알아들었을 때 할 수 있는 말을 알려 줘요', '돈을 쓰거나 지우는 일은 한 번 더 확인해요'],
   dark: ['수락과 거절 버튼을 같은 크기, 같은 무게로 만들어요', '해지는 가입한 곳에서 같은 걸음 수로 할 수 있게 해요', '시간이나 수량 압박은 진짜일 때만 보여 줘요'],
 }
-export const makeTips = (drawer: DrawerId) => MAKE[drawer] ?? ['한 화면에서 가장 중요한 한 가지를 먼저 정해요', '누를 수 있는 것은 누를 수 있어 보이게 만들어요', '휴대폰 폭(360px)에서도 확인해요']
+export const makeTips = (id: string, drawer: DrawerId) => HOW[id]?.[0] ?? MAKE[drawer] ?? ['한 화면에서 가장 중요한 한 가지를 먼저 정해요', '누를 수 있는 것은 누를 수 있어 보이게 만들어요', '휴대폰 폭(360px)에서도 확인해요']

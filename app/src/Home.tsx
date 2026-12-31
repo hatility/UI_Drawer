@@ -2,7 +2,7 @@
 // 사전으로 바로 떨어지지 않고, 무엇을 할 수 있는지 먼저 보여 줘요.
 import { issueUrl } from './about'
 import { useMemo, useState, type FormEvent } from 'react'
-import { ArrowRight, BookOpen, Check, MousePointerClick, Search, Shuffle, Tag, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, MousePointerClick, Search, RotateCcw, Shuffle, Tag, X } from 'lucide-react'
 import { ENTRIES, DRAWERS, byId, josa, type Entry } from './data'
 import { Preview } from './Preview'
 import { HeroStage } from './HeroStage'
@@ -52,6 +52,7 @@ export function Home({ onOpen, onSearch, dex, collect }: Props) {
             <button className="btn" type="submit">{tx('찾기', 'Search')}</button>
           </form>
           <div className="chips">{EXAMPLES.map((x) => <button key={x} className="chip" onClick={() => onSearch(x)}>{x}</button>)}</div>
+          <a className="btn-text hh-find" href="#/find">{tx('말로 안 떠오르면 골라서 찾기', 'Or find it by place')}<ArrowRight size={16} /></a>
         </div>
         <div className="hh-art"><HeroStage /></div>
       </section>
@@ -81,7 +82,7 @@ function Today({ onOpen, collect }: { onOpen: (id: string) => void; collect: (id
   const pick = (id: string) => { if (picked) return; setPicked(id); collect(answer.id); quizResult(answer.id, id === answer.id) }
   return (
     <section className="hm-card today" aria-labelledby="today-h">
-      <div className="hm-head"><h2 id="today-h">오늘의 카드</h2><small>그림을 보고 이름을 맞혀 보세요.</small><small className="today-meta">지금 {quiz.streak}번 연속으로 맞혔어요 (최고 {quiz.best}번) · <a href="#/mine">오답 노트 {quiz.wrong.length}개</a></small></div>
+      <div className="hm-head"><h2 id="today-h">오늘의 카드</h2><small>그림을 보고 이름을 맞혀 보세요.</small><small className="today-meta">지금 {quiz.streak}번 연속으로 맞혔어요 (최고 {quiz.best}번) · <a href="#/mine">오답 노트 {quiz.wrong.length}개</a></small><a className="btn-text today-rv" href="#/review"><RotateCcw size={16} />오늘 복습 다섯 장</a></div>
       <div className="today-pv"><Preview key={answer.id} id={answer.id} size="large" /></div>
       <div className="today-opts">
         {opts.map((o, i) => (

@@ -19,6 +19,8 @@ const PAGES: Item[] = [
   { label: '나란히 비교', hint: '화면', run: go('#/compare') },
   { label: '새 소식', hint: '화면', run: go('#/news') },
   { label: '이 사이트에 대해', hint: '화면', run: go('#/about') },
+  { label: '골라서 찾기', hint: '화면', run: go('#/find') },
+  { label: '오늘 복습', hint: '화면', run: go('#/review') },
   { label: '서랍 지도', hint: '화면', run: go('#/drawers') },
   { label: '키보드 단축키', hint: '안내', run: () => dispatchEvent(new Event('ui-drawer:keys')) },
   { label: '디자인 시스템 점검표', hint: '화면', run: go('#/audit') },

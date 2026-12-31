@@ -4,10 +4,13 @@
 //  그 밖의 주소(체험관 · 비교 · 새 소식 …)는 PC 화면의 것을 그대로 불러와요.
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { ArrowLeft, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, HelpCircle, Search, Shuffle, Star, X } from 'lucide-react'
-import { DRAWERS, ENTRIES, FAMILIES, byId, findCards, guess, inDrawer, type DrawerId, type Entry } from '../data'
+import { Miss } from '../Miss'
+import { DRAWERS, ENTRIES, FAMILIES, byId, findCards, inDrawer, type DrawerId, type Entry } from '../data'
 import { applyTheme, applyView, goScreen, noteDay, noteMiss, noteOpen, quizResult, setPrefs, toggleCompare, usePrefs, type Prefs } from '../prefs'
 import { useDex } from '../dex'
+import { noteSeen, reviewed } from '../recall'
 import { a11yTips, makeTips } from '../a11y'
+import { HOW } from '../how'
 import { NAMES, mistakesOf, tellOf } from '../lore'
 import { cardPrompt, useVibe } from '../prompt'
 import { HATILITY_HOME, issueUrl, siteUrl } from '../about'
@@ -20,6 +23,8 @@ import '../app.css'
 import './m.css'
 
 const Playground = lazy(() => import('../Playground').then((m) => ({ default: m.Playground })))
+const FindBy = lazy(() => import('../FindBy').then((m) => ({ default: m.FindBy })))
+const Review = lazy(() => import('../Review').then((m) => ({ default: m.Review })))
 const Learn = lazy(() => import('../Learn').then((m) => ({ default: m.Learn })))
 const Tags = lazy(() => import('../Tags').then((m) => ({ default: m.Tags })))
 const Annotate = lazy(() => import('../Annotate').then((m) => ({ default: m.Annotate })))
@@ -34,7 +39,7 @@ const DrawerMap = lazy(() => import('../Pages').then((m) => ({ default: m.Drawer
 
 const PARTS = DRAWERS.filter((d) => d.group === 'part').map((d) => d.id)
 const isDrawer = (x: string): x is DrawerId => DRAWERS.some((d) => d.id === x)
-const PAGES = ['play', 'tags', 'compare', 'news', 'share', 'audit', 'vs', 'annotate', 'about', 'drawers']
+const PAGES = ['play', 'tags', 'compare', 'news', 'share', 'audit', 'vs', 'annotate', 'about', 'drawers', 'review', 'find']
 const read = () => { const [, r = '', a = '', n = ''] = location.hash.split('/'); return { r, a, n } }
 type At = ReturnType<typeof read>
 /** 배우기와 내 서랍은 뒤에 뭐가 더 붙었을 때만 PC 쪽 화면을 써요 (#/learn/course, #/mine/all) */
@@ -75,7 +80,7 @@ export function MApp() {
   useEffect(() => { if (b.r === 'dict' && isDrawer(b.a)) { setD(b.a); setQ('') } }, [b.r, b.a])
   // 없는 카드 주소는 검색으로 (비슷한 이름을 보여 줘요)
   useEffect(() => { if (at.r === 'w' && !byId.has(at.a)) { setQ(at.a); say(tx(`‘${at.a}’ 카드는 없어요. 비슷한 이름을 찾아봤어요.`, `No card named ‘${at.a}’.`)); go('#/dict', true) } }, [at, go]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (card) { collect(card); noteOpen(card) } }, [card, collect])
+  useEffect(() => { if (card) { collect(card); noteOpen(card); noteSeen(card) } }, [card, collect])
   useEffect(() => { document.title = card ? `${byId.get(card)!.ko} · UI Drawer` : 'UI Drawer' }, [card])
   useEffect(() => { noteDay() }, [])
   useEffect(() => {
@@ -149,7 +154,6 @@ function List({ q, setQ, d, pick, open, now }: { q: string; setQ: (s: string) =>
   useEffect(() => { if (!word || list.length) return; const x = setTimeout(() => noteMiss(word), 1500); return () => clearTimeout(x) }, [word, list])
   // 서랍 창을 연 채로 뒤로 가면 창도 닫아요
   useEffect(() => { const f = () => dlg.current?.close(); addEventListener('popstate', f); return () => removeEventListener('popstate', f) }, [])
-  const near = word && !list.length ? guess(word) : []
   const cut = list.length > n + 12
   return <>
     <h1 className="sr-only">{tx('UI 이름 사전', 'UI name dictionary')}</h1>
@@ -157,6 +161,7 @@ function List({ q, setQ, d, pick, open, now }: { q: string; setQ: (s: string) =>
       <Search size={20} aria-hidden="true" />
       <input ref={input} type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('이름이나 생김새로 찾기', 'Search by name or shape')} aria-label={tx('UI 이름 찾기', 'Search UI names')} />
       {q && <button type="button" aria-label={tx('지우기', 'Clear')} onClick={() => { setQ(''); input.current?.focus() }}><X size={18} /></button>}
+      {!q && <a className="m-link" href="#/find">{tx('골라서 찾기', 'By place')}</a>}
     </form>
     {word
       ? <h2 className="m-now"><b>‘{word}’</b><small>{list.length}{tx('장', ' cards')}</small></h2>
@@ -164,10 +169,12 @@ function List({ q, setQ, d, pick, open, now }: { q: string; setQ: (s: string) =>
     <div className="m-scroll" ref={box}>
       {(cut ? list.slice(0, n) : list).map((e) => <Row key={e.id} e={e} on={now === e.id} open={open} />)}
       {cut && <button className="m-link m-more" onClick={() => setN(n + STEP)}>{tx(`더 보기 (${list.length - n}장 남음)`, `Show more (${list.length - n} left)`)}</button>}
+      {word && list.length > 0 && !cut && <Miss q={word} />}
       {word && !list.length && <div className="m-empty">
         <b>{tx('이 이름의 카드는 아직 없어요.', 'No card with this name yet.')}</b>
         <p>{tx('이름 대신 생김새로 적어 보세요.', 'Try describing its shape.')}</p>
-        {[...near.map((e) => [t.name(e), () => open(e.id)] as const), ...['아래에서 올라오는 창', '점 세 개', '빙글빙글 도는 것'].map((x) => [x, () => setQ(x)] as const)].map(([x, f]) => <button key={x} className="m-line" onClick={f}>{x}<ChevronRight size={20} /></button>)}
+        {['아래에서 올라오는 창', '점 세 개', '빙글빙글 도는 것'].map((x) => <button key={x} className="m-line" onClick={() => setQ(x)}>{x}<ChevronRight size={20} /></button>)}
+        <a className="m-line" href="#/find">{tx('어디에 있는지로 골라서 찾기', 'Find by place on screen')}<ChevronRight size={20} /></a>
         <a className="m-line" href={issueUrl('new-card', `[새 카드] ${word}`, { ko: word })} target="_blank" rel="noopener noreferrer">{tx('새 카드로 제안하기', 'Suggest this card')}<ChevronRight size={20} /></a>
       </div>}
     </div>
@@ -220,7 +227,7 @@ function Card({ id, open, step, back }: { id: string; open: (id: string) => void
           <h2>{e.drawer === 'dark' ? tx('알아 둘 점', 'Watch out') : tx('이럴 때 써요', 'When to use')}</h2>
           <ul>{e.when.map((w) => <li key={w}>{w}</li>)}</ul>
           <Fold t={tx('만드는 법', 'How to build')}>
-            {e.drawer !== 'dark' && <><h3>{tx('이렇게 해요', 'Do')}</h3><ul>{makeTips(e.drawer).map((y) => <li key={y}>{y}</li>)}</ul><h3>{tx('이건 피해요', 'Avoid')}</h3><ul>{mistakesOf(e.drawer).map((y) => <li key={y}>{y}</li>)}</ul></>}
+            {e.drawer !== 'dark' && <>{!HOW[id] && <p className="m-gen">{tx('같은 서랍 카드에 두루 맞는 글이에요.', 'General tips for this drawer.')}</p>}<h3>{tx('이렇게 해요', 'Do')}</h3><ul>{makeTips(id, e.drawer).map((y) => <li key={y}>{y}</li>)}</ul><h3>{tx('이건 피해요', 'Avoid')}</h3><ul>{mistakesOf(id, e.drawer).map((y) => <li key={y}>{y}</li>)}</ul></>}
             <h3>{tx('누구나 쓸 수 있게', 'Accessibility')}</h3><ul>{a11yTips(id, e.drawer).map((y) => <li key={y}>{y}</li>)}</ul>
           </Fold>
           {(names || e.aliases) && <Fold t={tx('다른 이름', 'Other names')}><dl>
@@ -253,9 +260,10 @@ function Quiz({ open }: { open: (id: string) => void }) {
   const [k, setK] = useState(ask), [p, setP] = useState<string | null>(null), [s, setS] = useState({ ok: 0, all: 0 })
   const { e, o, two } = k, right = p === e.id
   const next = () => { setK(ask()); setP(null) }
+  const done = reviewed(usePrefs())
   return (
     <div className="m-quiz">
-      <header className="m-head"><h1>{tx('이건 무엇일까요?', 'What is this?')}</h1>{s.all > 0 && <small>{tx(`${s.all}문제 중 ${s.ok}개 맞음`, `${s.ok} of ${s.all}`)}</small>}</header>
+      <header className="m-head"><h1>{tx('이건 무엇일까요?', 'What is this?')}</h1>{s.all > 0 ? <small>{tx(`${s.all}문제 중 ${s.ok}개 맞음`, `${s.ok} of ${s.all}`)}</small> : done < 5 && <a className="m-link m-rv" href="#/review">{tx('오늘 복습', 'Daily review')}<ChevronRight size={18} /></a>}</header>
       <div className="m-pic" ref={watchInView}><Preview key={e.id} id={e.id} size="large" /></div>
       <div className="m-side">
         <div className="m-res" role="status">{p && <><b className={right ? 'ok' : 'no'}>{right ? tx('맞았어요', 'Correct') : tx(`아쉬워요. 정답은 ‘${e.ko}’`, `It is ${e.en}`)}</b><p>{tellOf(e.id, o.id) ?? t.desc(e)}</p></>}</div>
@@ -274,8 +282,8 @@ function My({ open, now }: { open: (id: string) => void; now?: string }) {
   const total = folders.reduce((n, [, v]) => n + v.length, 0)
   let left = all ? Infinity : FEW
   const more: [string, string, string?][] = [
-    ['#/play', tx('체험관', 'Playground')], ['#/learn/course', tx('배우기 코스와 다른 문제', 'More ways to learn')], ['#/compare', tx('비교', 'Compare'), p.compare.length ? String(p.compare.length) : ''],
-    ['#/mine/all', tx('폴더 정리와 기록', 'Folders and history')], ['#/drawers', tx('서랍 지도', 'Drawer map')], ['#/tags', tx('어디서나 이름표', 'Name tags')], ['#/news', tx('새 소식', 'News')], ['#/about', tx('UI Drawer 소개', 'About')],
+    ['#/play', tx('체험관', 'Playground')], ['#/find', tx('골라서 찾기', 'Find by place')], ['#/review', tx('오늘 복습', 'Daily review'), `${reviewed(p)} / 5`], ['#/learn/course', tx('배우기 코스와 다른 문제', 'More ways to learn')], ['#/compare', tx('비교', 'Compare'), p.compare.length ? String(p.compare.length) : ''],
+    ['#/mine/all', tx('폴더 정리와 기록', 'Folders and history')], ...(p.misses.length ? [['#/mine/log', tx('못 찾은 말', 'Words not found'), String(p.misses.length)] as [string, string, string]] : []), ['#/drawers', tx('서랍 지도', 'Drawer map')], ['#/tags', tx('어디서나 이름표', 'Name tags')], ['#/news', tx('새 소식', 'News')], ['#/about', tx('UI Drawer 소개', 'About')],
   ]
   const pick = (name: string, now: string, list: [string, string][], set: (v: string) => void) => <div className="m-set" role="radiogroup" aria-label={name}><span>{name}</span><div>{list.map(([v, l]) => <button key={v} role="radio" aria-checked={v === now} onClick={() => set(v)}>{l}</button>)}</div></div>
   return (
@@ -306,7 +314,9 @@ function Page({ at, back, inert, dex, collect, open }: { at: At; back: () => voi
         <Suspense fallback={<p className="m-wait" role="status">{tx('불러오는 중이에요', 'Loading')}</p>}>
           {r === 'play' ? <Playground onOpen={open} onSee={collect} show={a || undefined} showKey={n} />
             : r === 'learn' ? <Learn key={a} onOpen={open} dex={dex} duel={a === 'duel' ? n : ''} start={a} />
-            : r === 'mine' ? <Mine onOpen={open} dex={dex} />
+            : r === 'mine' ? <Mine onOpen={open} dex={dex} start={a} />
+            : r === 'find' ? <FindBy start={a} onOpen={open} />
+            : r === 'review' ? <Review onOpen={open} />
             : r === 'tags' ? <Tags />
             : r === 'compare' ? <Compare onOpen={open} />
             : r === 'news' ? <News onOpen={open} dex={dex} />

@@ -74,8 +74,8 @@ export function cardPrompt(e: Entry, tech: Tech, tone: Tone): string {
   if (NAMES[e.id]) lines.push(`- 참고 이름: 머티리얼 ${NAMES[e.id][0]}, iOS ${NAMES[e.id][1]}, 웹 ${NAMES[e.id][2]}.`)
   if (e.drawer !== 'dark' && !MUST[e.id]) {
     // 직접 다듬은 카드는 위 ‘꼭 지켜 줘’가 더 정확해서, 서랍 전체용 일반 팁은 넣지 않아요
-    lines.push(`- 잘 만드는 법: ${makeTips(e.drawer).map(end).join(' ')}`)
-    lines.push(`- 피해 줘: ${mistakesOf(e.drawer).map(end).join(' ')}`)
+    lines.push(`- 잘 만드는 법: ${makeTips(e.id, e.drawer).map(end).join(' ')}`)
+    lines.push(`- 피해 줘: ${mistakesOf(e.id, e.drawer).map(end).join(' ')}`)
   } else if (e.drawer === 'dark') {
     lines.push('- 주의: 이건 사용자를 속이는 다크 패턴이야. 배우려고 보여 주는 예시로만 만들고, 옆에 고친 모양도 같이 보여 줘.')
   }

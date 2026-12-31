@@ -11,7 +11,7 @@
 
 <br>
 
-![version](https://img.shields.io/badge/version-0.9.0-006A60?style=flat-square)
+![version](https://img.shields.io/badge/version-0.10.0-006A60?style=flat-square)
 ![cards](https://img.shields.io/badge/UI_카드-2646장-006A60?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-6B6F7A?style=flat-square)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white)
@@ -41,7 +41,7 @@
 <td width="50%" valign="top">
 
 ### 🔍 사전
-이름을 몰라도 돼요. **‘아래에서 올라오는 창’, ‘점 세 개’**처럼 보이는 대로 적거나 `ㅌㅅㅌ`처럼 초성만 적어도 찾아요. 카드마다 움직이는 그림, 언제 쓰는지, 무엇과 헷갈리는지가 있어요.
+이름을 몰라도 돼요. **‘아래에서 올라오는 창’, ‘점 세 개’**처럼 보이는 대로 적거나 `ㅌㅅㅌ`처럼 초성만 적어도 찾아요. 말이 안 떠오르면 **화면 어디에 있는지**만 골라서 찾아요. 카드마다 움직이는 그림, 언제 쓰는지, 무엇과 헷갈리는지가 있어요.
 
 <img src="docs/screenshots/dict-1280.png" alt="사전 화면">
 
@@ -49,7 +49,7 @@
 <td width="50%" valign="top">
 
 ### 🎓 배우기
-헷갈리는 짝 1,200쌍 넘게 나란히 보고, 퀴즈로 확인해요. **‘버튼이 있으면 스낵바’**처럼 짝마다 한 줄로 가르는 법을 알려 주고, 틀린 것만 다시 풀 수도 있어요.
+헷갈리는 짝 1,200쌍 넘게 나란히 보고, 퀴즈로 확인해요. **‘버튼이 있으면 스낵바’**처럼 짝마다 한 줄로 가르는 법을 알려 주고, 틀린 것만 다시 풀 수도 있어요. **오늘 복습**은 잊을 때쯤 하루 다섯 장을 다시 물어봐요.
 
 <img src="docs/screenshots/learn-1280.png" alt="배우기 화면">
 

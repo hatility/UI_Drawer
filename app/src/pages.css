@@ -11,7 +11,7 @@
 .folder-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
 .folder-bar form { display: flex; align-items: center; gap: 4px; margin-left: 8px; }
 .folder-bar input { height: 32px; width: 150px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--md-surface-container-high); color: var(--md-on-surface); font: inherit; outline-offset: 2px; }
-.btn-text.danger { margin-top: 10px; color: var(--md-error); }
+.btn-text.danger { color: var(--md-error); }
 /* 옆으로 밀지 않아요: 자리가 모자라면 아래 줄로, 휴대폰은 두 장씩 */
 .cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .cmp-col { display: grid; align-content: start; gap: 8px; padding: 14px; border-radius: var(--md-shape-l); background: var(--md-surface-container-low); }
@@ -25,6 +25,7 @@
 .cmp-col ul { margin: 0; padding-left: 18px; color: var(--md-on-surface-variant); }
 .cmp-col .btn-text { justify-self: start; }
 .news h2 button { padding: 0; text-align: left; font: inherit; }
+.news-peek button.chip { gap: 6px; padding-right: 10px; }
 .news-peek { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (max-width: 599px) {
   .pg-page-head h1 { font-size: 26px; line-height: 32px; }
@@ -34,6 +35,7 @@
   .mine-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .mine-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.mine-tools > .btn-text { margin: 0 12px 0 -12px; } /* 다음 줄로 넘어가도 왼쪽이 맞게 */
 .mine-tools label.btn-text { cursor: pointer; }
 .mine-sw { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--md-surface-container-high); cursor: pointer; }
 .mine-week { color: var(--md-primary); font-weight: 600; }

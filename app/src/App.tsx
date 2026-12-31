@@ -7,10 +7,13 @@
 //  #/w/<id>          사전에서 그 카드를 바로 열기 (이름표 · 링크 공유)
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Columns3, Download, ExternalLink, Flag, FolderPlus, GraduationCap, HelpCircle, Home as HomeIcon, Languages, Link2, Moon, MoreHorizontal, MousePointerClick, Newspaper, Play, Search, Smartphone, Star, Sun, SunMoon, Tag, Volume2, X, Copy } from 'lucide-react'
-import { DRAWERS, ENTRIES, FAMILIES, byId, findCards, guess, inDrawer, josa, type DrawerId, type Entry } from './data'
+import { Miss } from './Miss'
+import { DRAWERS, ENTRIES, FAMILIES, byId, findCards, inDrawer, josa, type DrawerId, type Entry } from './data'
 import { addFolder, applyTheme, applyView, goScreen, noteDay, noteMiss, noteOpen, setPrefs, toggleCompare, toggleIn, usePrefs } from './prefs'
 import { useDex } from './dex'
+import { noteSeen } from './recall'
 import { a11yTips, makeTips } from './a11y'
+import { HOW } from './how'
 import { cardCSS, cardHTML, cardReact, cardSVG, cardTailwind, cardVue, downloadPNG, downloadSVG, downloadShareCard } from './exportCard'
 import { HISTORY, KOREA, LEVEL_NAME, NAMES, levelOf, mistakesOf, tellOf } from './lore'
 import { SUBS, splitDrawer } from './subs'
@@ -24,6 +27,8 @@ import { SiteFooter } from './Footer'
 import { DevDwell, Trial, TrialBar } from './Trial'
 // 무거운 화면은 들어갈 때 불러와요 (첫 화면을 가볍게)
 const Playground = lazy(() => import('./Playground').then((m) => ({ default: m.Playground })))
+const FindBy = lazy(() => import('./FindBy').then((m) => ({ default: m.FindBy })))
+const Review = lazy(() => import('./Review').then((m) => ({ default: m.Review })))
 const Learn = lazy(() => import('./Learn').then((m) => ({ default: m.Learn })))
 const Tags = lazy(() => import('./Tags').then((m) => ({ default: m.Tags })))
 const Mine = lazy(() => import('./Pages').then((m) => ({ default: m.Mine })))
@@ -41,17 +46,17 @@ import { Snackbar, copyText, say } from './snack'
 import { DESC_EN, DRAWER_EN, SUB_EN, useTx } from './i18n'
 import './app.css'
 
-type Route = 'home' | 'dict' | 'play' | 'learn' | 'tags' | 'mine' | 'compare' | 'news' | 'share' | 'audit' | 'test' | 'vs' | 'annotate' | 'about' | 'drawers'
+type Route = 'home' | 'dict' | 'play' | 'learn' | 'tags' | 'mine' | 'compare' | 'news' | 'share' | 'audit' | 'test' | 'vs' | 'annotate' | 'about' | 'drawers' | 'review' | 'find'
 const NAV: [Route, string, string, typeof BookOpen][] = [
   ['home', '#/', '홈', HomeIcon], ['dict', '#/dict', '사전', BookOpen], ['learn', '#/learn', '배우기', GraduationCap], ['play', '#/play', '체험관', MousePointerClick], ['tags', '#/tags', '이름표', Tag],
 ]
-const NAV_EN: Record<Route, string> = { home: 'Home', dict: 'Dictionary', learn: 'Learn', play: 'Playground', tags: 'Name tags', mine: 'My drawer', compare: 'Compare', news: 'News', share: 'Shared', audit: 'Checklist', about: 'About', drawers: 'Drawer map', test: 'Usability test', vs: 'Side by side', annotate: 'Label a screen' }
+const NAV_EN: Record<Route, string> = { home: 'Home', dict: 'Dictionary', learn: 'Learn', play: 'Playground', tags: 'Name tags', mine: 'My drawer', compare: 'Compare', news: 'News', share: 'Shared', audit: 'Checklist', about: 'About', drawers: 'Drawer map', test: 'Usability test', vs: 'Side by side', annotate: 'Label a screen', review: 'Daily review', find: 'Find by place' }
 const TOUCH = matchMedia('(pointer: coarse)').matches
 const isDrawer = (x: string): x is DrawerId => DRAWERS.some((d) => d.id === x)
 
 const readHash = () => {
   const [, route = '', arg = '', n = ''] = location.hash.split('/')
-  const r: Route = (['play', 'learn', 'tags', 'dict', 'mine', 'compare', 'news', 'share', 'audit', 'test', 'vs', 'annotate', 'about', 'drawers'] as string[]).includes(route) ? (route as Route) : route === 'w' ? 'dict' : 'home'
+  const r: Route = (['play', 'learn', 'tags', 'dict', 'mine', 'compare', 'news', 'share', 'audit', 'test', 'vs', 'annotate', 'about', 'drawers', 'review', 'find'] as string[]).includes(route) ? (route as Route) : route === 'w' ? 'dict' : 'home'
   return { route: r, arg: route === 'w' ? '' : arg, n, word: route === 'w' ? arg : '' }
 }
 /** 글자를 적는 곳에서는 단축키를 가로채지 않아요 */
@@ -96,7 +101,7 @@ export function App() {
   }, [])
   const show = useCallback((id: string) => {
     if (!openRef.current && !pushed.current) { history.pushState({ sheet: true }, ''); pushed.current = true }
-    setOpen(id); collect(id); noteOpen(id)
+    setOpen(id); collect(id); noteOpen(id); noteSeen(id)
   }, [collect])
   useEffect(() => {
     const on = () => { if (openRef.current) setOpen(null); pushed.current = false }
@@ -115,6 +120,7 @@ export function App() {
     const e = dailyQuiz(Math.floor(Date.now() / 864e5) + 999).answer
     try { new Notification(`오늘의 UI · ${e.ko}`, { body: e.desc, icon: 'icon-192.png', tag: 'ui-drawer-today' }).onclick = () => { focus(); show(e.id) } } catch { /* 알림이 막힌 브라우저 */ }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const here = hash.route === 'review' ? 'learn' : hash.route === 'find' ? 'dict' : hash.route // 복습은 배우기, 골라서 찾기는 사전 안의 화면이에요
   const drawer: DrawerId | 'all' = hash.route === 'dict' && isDrawer(hash.arg) ? hash.arg : 'all'
 
   // 화면을 옮기면: 열려 있던 상세 창은 닫고, 전에 보던 화면이면 보던 자리로 돌아가요
@@ -128,7 +134,7 @@ export function App() {
       h = location.hash
       setHash(next)
       const y = scrollAt.current[h] ?? 0
-      requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: y })))
+      if (y || location.hash !== '#/mine/log') requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: y }))) // ‘못 찾은 말’은 그 화면이 제자리로 내려요
     }
     addEventListener('scroll', keep, { passive: true })
     addEventListener('hashchange', on)
@@ -159,7 +165,7 @@ export function App() {
       <nav className="rail" aria-label="메뉴">
         <a className="rail-logo" href="#/" aria-label="UI Drawer 홈"><Logo /></a>
         {NAV.map(([r, href, label, Icon]) => (
-          <a key={r} href={href} className={`rail-item${hash.route === r ? ' on' : ''}`} aria-current={hash.route === r ? 'page' : undefined}>
+          <a key={r} href={href} className={`rail-item${here === r ? ' on' : ''}`} aria-current={here === r ? 'page' : undefined}>
             <span><Icon size={22} /></span>{tx(label, NAV_EN[r])}
           </a>
         ))}
@@ -176,9 +182,11 @@ export function App() {
         <Suspense fallback={<PageSkeleton />}>
         {hash.route === 'play' ? <Playground onOpen={show} onSee={collect} show={hash.arg || undefined} showKey={hash.n} />
           : hash.route === 'learn' ? <Learn key={hash.arg} onOpen={show} dex={dex} duel={hash.arg === 'duel' ? hash.n : ''} start={hash.arg} />
+          : hash.route === 'find' ? <FindBy start={hash.arg} onOpen={show} />
+          : hash.route === 'review' ? <Review onOpen={show} />
           : hash.route === 'tags' ? <Tags />
           : hash.route === 'home' ? <Home onOpen={show} onSearch={find} dex={dex} collect={collect} />
-          : hash.route === 'mine' ? <Mine onOpen={show} dex={dex} />
+          : hash.route === 'mine' ? <Mine key={hash.arg} onOpen={show} dex={dex} start={hash.arg} />
           : hash.route === 'compare' ? <Compare onOpen={show} />
           : hash.route === 'news' ? <News onOpen={show} dex={dex} />
           : hash.route === 'audit' ? <Audit onOpen={show} />
@@ -292,6 +300,7 @@ function Dictionary({ drawer, pick, group, setGroup, q, setQ, onOpen, dex }: Dic
             <div className="seg" role="radiogroup" aria-label="서랍 묶음">
               {(['part', 'topic'] as const).map((g) => <button key={g} role="radio" aria-checked={group === g} className={group === g ? 'on' : ''} onClick={() => setGroup(g)}>{group === g && <Check size={16} />}{g === 'part' ? tx('UI 부품', 'UI parts') : tx('주제별', 'Topics')}</button>)}
             </div>
+            <a className="btn-text dict-map" href="#/find">{tx('골라서 찾기', 'Find by place')}</a>
             <a className="btn-text dict-map" href="#/drawers">{tx('서랍 지도', 'Drawer map')}</a>
           </>}
         </div>
@@ -346,12 +355,11 @@ function Dictionary({ drawer, pick, group, setGroup, q, setQ, onOpen, dex }: Dic
               {!allFound && foundDrawers.length > 5 && <button className="subchip" onClick={() => setAllFound(true)}>{tx('더 보기', 'More')} <small>{foundDrawers.length - 5}</small></button>}
             </div>
           )}
-          {found.length ? <Grid list={foundIn === 'all' ? found : found.filter((e) => e.drawer === foundIn)} onOpen={onOpen} dex={dex} /> : (
+          {found.length ? <><Grid list={foundIn === 'all' ? found : found.filter((e) => e.drawer === foundIn)} onOpen={onOpen} dex={dex} /><Miss q={q.trim()} /></> : (
             <div className="empty empty--box">
               <b>‘{q.trim()}’ 카드는 아직 없어요.</b>
               <p>이름 대신 생김새로 찾아보세요. 이런 식으로 적으면 돼요.</p>
               <div className="guess">{['아래에서 올라오는 창', '점 세 개', '빙글빙글 도는 것', '옆으로 넘기는 사진'].map((x) => <button key={x} className="chip" onClick={() => setQ(x)}>{x}</button>)}</div>
-              {guess(q).length > 0 && <><p>혹시 이 카드를 찾으셨나요?</p><div className="guess">{guess(q).map((e) => <button key={e.id} className="chip" onClick={() => onOpen(e.id)}>{e.ko}</button>)}</div></>}
               <a className="btn-text" href={issueUrl('new-card', `[새 카드] ${q.trim()}`, { ko: q.trim() })} target="_blank" rel="noopener noreferrer">{tx('이 이름으로 새 카드 제안하기', 'Suggest this as a new card')}</a>
             </div>
           )}
@@ -507,9 +515,10 @@ function Sheet({ id, onOpen, onClose }: { id: string | null; onOpen: (id: string
                 </section>
 
                 <h3>{tx('만들 때 확인할 것', 'Checklist')}</h3>
+                {!HOW[e.id] && e.drawer !== 'dark' && <p className="sheet-note">{tx('같은 서랍 카드에 두루 맞는 글이에요.', 'General tips for this drawer.')}</p>}
                 <ul className="sheet-check">
-                  {e.drawer !== 'dark' && makeTips(e.drawer).map((t) => <li key={t}>{end(t)}</li>)}
-                  {e.drawer !== 'dark' && mistakesOf(e.drawer).map((t) => <li key={t} className="no"><span className="sr-only">{tx('하지 마세요: ', 'Avoid: ')}</span>{end(t)}</li>)}
+                  {e.drawer !== 'dark' && makeTips(e.id, e.drawer).map((t) => <li key={t}>{end(t)}</li>)}
+                  {e.drawer !== 'dark' && mistakesOf(e.id, e.drawer).map((t) => <li key={t} className="no"><span className="sr-only">{tx('하지 마세요: ', 'Avoid: ')}</span>{end(t)}</li>)}
                 </ul>
                 <h3>{tx('접근성', 'Accessibility')}</h3>
                 <ul className="sheet-check">{a11yTips(e.id, e.drawer).map((t) => <li key={t}>{end(t)}</li>)}</ul>

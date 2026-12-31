@@ -184,7 +184,7 @@ a:hover .logo-drawer { translate: 0 2px; }
 }
 /* 카드 그림은 밝은 화면 그대로 두되, 바탕만 어둡게 맞춰요 */
 :root[data-theme='dark'] .pv.ss-stage { --md-primary: #006a60; --md-on-primary: #fff; --ss-accent: #006a60; --ss-accent-soft: rgba(0, 106, 96, 0.14); --ss-canvas: #e3eae7; color: #161d1c; color-scheme: light; }
-:root[data-theme='dark'] .ec-pv, :root[data-theme='dark'] .today-pv, :root[data-theme='dark'] .sheet-pv { background: #e3eae7; }
+:root[data-theme='dark'] .ec-pv, :root[data-theme='dark'] .today-pv, :root[data-theme='dark'] :is(.sheet-pv, .fb-pic, .rv-pic) { background: #e3eae7; }
 :root[data-theme='dark'] .today-opts .wrong { background: #3b1414; }
 :root[data-theme='dark'] .today-opts .right { background: color-mix(in srgb, var(--md-primary) 18%, transparent); }
 
@@ -213,6 +213,7 @@ a.dex-pill:hover { filter: brightness(0.96); }
 .folder-pop input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--md-surface-container-lowest); color: var(--md-on-surface); font: inherit; }
 .sheet-more { display: flex; flex-wrap: wrap; gap: 2px; margin: 8px -12px 0; }
 .sheet-more .btn-text { color: var(--md-on-surface-variant); }
+.miss { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: 20px 0 0; color: var(--md-on-surface-variant); font: 400 14px/20px var(--font); }
 .empty .guess { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 12px; }
 
 @media (max-width: 839px) {

@@ -1137,7 +1137,7 @@ export function josa(word: string, withFinal: string, without: string) {
 
 const norm = (s: string) => s.toLowerCase().replace(/[\s·_\-]/g, '')
 
-/** 이름 · 영어 이름 · 다른 이름 · 모양 설명 · 초성으로 찾아요. 이름이 맞을수록 앞에 와요. */
+/** 이름 · 영어 이름 · 다른 이름 · 모양 설명 · 초성으로 찾고, 풀어 적은 말은 낱말로 나눠 찾아요. 이름이 맞을수록 앞에 와요. */
 export function search(query: string, list: Entry[] = ENTRIES, alts = true): Entry[] {
   const q = norm(query)
   if (!q) return list
@@ -1153,13 +1153,46 @@ export function search(query: string, list: Entry[] = ENTRIES, alts = true): Ent
     else if (norm(e.desc).includes(q)) score = 1
     return { e, score }
   })
-  const found = scored.filter((s) => s.score > 0).sort((a, b) => b.score - a.score).map((s) => s.e)
-  // 같은 뜻의 다른 말로도 찾아요 (팝업 → 모달 등). 원래 결과 뒤에 붙여요.
-  const alt = alts ? SYNONYMS[q] : undefined
-  if (!alt) return found
-  // 한 번만 펼쳐요 (‘별점 → 별점’처럼 자기 자신을 가리켜도 끝없이 돌지 않게)
-  const more = alt.flatMap((w) => search(w, list, false)).filter((e) => !found.includes(e))
-  return [...found, ...new Set(more)]
+  const found = scored.filter((s) => s.score > 0).sort((a, b) => b.score - a.score)
+  if (!alts || onlyCho) return found.map((s) => s.e)
+  // 같은 뜻의 다른 말로도 찾아요 (팝업 → 모달 등). 한 번만 펼쳐요 (‘별점 → 별점’처럼 자기 자신을 가리켜도 끝없이 돌지 않게)
+  const alt = (SYNONYMS[q] ?? []).flatMap((w) => search(w, list, false))
+  const named = found.filter((s) => s.score >= 3).map((s) => s.e), rest = found.filter((s) => s.score < 3).map((s) => s.e)
+  // 이름을 바로 적었으면 여기까지. 이름이 아니면 오타 짐작 · 낱말로 나눠 찾은 것을 앞에 둬요
+  const said = named.length && !/\s/.test(query.trim()) && !/^[a-z]{4,}$/.test(q) ? [] : [...(found[0]?.score >= 4 ? [] : guess(query)), ...byWords(query)].filter((e) => list === ENTRIES || list.includes(e))
+  return [...new Set(/^[a-z]/.test(q) && said.length ? [...said, ...named, ...rest, ...alt] : [...named, ...said, ...rest, ...alt])]
+}
+
+/** 말끝을 떼요: 올라오는거 → 올라오, 사진을 → 사진. 한 글자만 남으면 떼지 않아요 */
+const TAIL = /(하는|되는|이런|같은|처럼|으로|에서|에게|한테|까지|부터|이랑|하고|는|은|을|를|이|가|에|로|의|와|과|도|만|면|고|서|게|기|던|거|것|걸|건|꺼|요|함)$/
+const stem = (w: string) => { for (;;) { const t = w.replace(TAIL, ''); if (t === w || t.length < 2) return w; w = t } }
+/** 뜻 없이 붙는 말 */
+const SKIP = /^(그|그거|이거|저거|거|것|걸|건|꺼|거기|뭐|뭐지|뭐라|이름|그런|이런|저런|있|있는|하는|되는|나오는|나오|할|때|할때|때문|좀|막|그냥|그림|모양|인스타|인스타그램|카톡|카카오톡|유튜브|네이버|쿠팡|토스|앱|사이트|에서|ui)$/
+
+/** 풀어 적은 말로 찾기: 낱말마다 비슷한 말까지 모아 찾고, 드문 낱말이 맞을수록 · 이름과 생김새에 맞을수록 앞에 둬요. 한 글자 낱말(핀 · 탭)은 이름의 낱말과 똑같을 때만, 가볍게 봐요 */
+let index: { e: Entry; words: string[]; name: string; hint: string; desc: string }[] | undefined
+function byWords(query: string): Entry[] {
+  index ??= ENTRIES.map((e) => ({ e, words: e.ko.split(' '), name: norm([e.ko, e.en, ...(e.aliases ?? [])].join('|')), hint: norm(e.hint), desc: norm(e.desc) }))
+  let text = query.toLowerCase().trim()
+  const groups: string[][] = []
+  for (const [re, alike] of ALIKE) if (re.test(text)) { groups.push(alike.map(norm)); text = text.replace(re, ' ') }
+  for (const w of text.split(/[\s·,?!.>]+/)) { const t = norm(w), b = stem(t); if (t && !SKIP.test(t) && !SKIP.test(b)) groups.push([b]) }
+  const hits = groups.map((g) => {
+    const m = new Map<Entry, number>()
+    for (const x of index!) { const v = g.some((w) => w.length > 1 && x.hint.includes(w)) ? 1.3 : g.some((w) => (w.length > 1 ? x.name.includes(w) : x.words.includes(w))) ? 1.3 : g.some((w) => w.length > 1 && x.desc.includes(w)) ? 1 : 0; if (v) m.set(x.e, v) }
+    return { m, weight: Math.log(1 + ENTRIES.length / (m.size + 8)) * (g[0].length > 1 ? 1 : 0.4) }
+  }).filter((h) => h.m.size)
+  const full = hits.reduce((n, h) => n + h.weight, 0)
+  const also = new Set(query.trim().split(/\s+/).flatMap((w) => SYNONYMS[norm(w)] ?? []))
+  const out: [Entry, number][] = []
+  for (const { e } of index) {
+    let sum = 0, got = 0
+    for (const h of hits) { const v = h.m.get(e); if (v) { sum += v * h.weight; got += h.weight } }
+    // 적은 말이 얼마 안 맞으면 빼요. 직접 그린 기본 카드(pic 없음)를 조금 앞에
+    if (got > full * 0.4) out.push([e, sum * (e.pic ? 1 : 1.2) * (also.has(e.ko) ? 1.3 : 1)])
+  }
+  out.sort((a, b) => b[1] - a[1])
+  return out.filter(([, n]) => n >= out[0][1] * 0.6).slice(0, 24).map(([e]) => e)
 }
 
 /** 찾기 칸에서 쓰는 찾기: 우리 팀이 부르는 이름으로 적은 카드를 맨 앞에 */
@@ -1190,6 +1223,26 @@ export const SYNONYMS: Record<string, string[]> = {
   다크모드: ['다크 모드'], 유리효과: ['글래스모피즘'], 볼록: ['뉴모피즘'], 그라데이션: ['메시 그라데이션'], 챗봇: ['프롬프트 입력창', '스트리밍'], 생성중: ['생각 중 표시', '스트리밍'],
   dialog: ['모달'], popup: ['모달'], dropdown: ['셀렉트 박스'], switch: ['토글 스위치'], sidebar: ['드로어'], navbar: ['GNB'], loader: ['스피너'], slider: ['슬라이더'],
 }
+
+/** 생김새를 말할 때 섞어 쓰는 말 [적은 말, 카드 글에 적힌 말들] */
+const ALIKE: [RegExp, string[]][] = [
+  [/맨 ?(밑|아래)\S*/, ['맨아래']], [/맨 ?위\S*|위에(?= |$)|위쪽\S*/, ['맨위', '위쪽']], [/(밑|아래|하단)\S*/, ['아래']], [/옆\S*/, ['옆', '좌우']], [/가운데\S*|중앙\S*/, ['가운데']],
+  [/(뱅글|빙글|뺑글|뱅뱅|빙빙)\S*|(돌아가|도는)\S*/, ['빙글', '돌며']], [/(깜빡|깜박|반짝)\S*/, ['깜빡', '반짝']],
+  [/점점점\S*|말 ?줄임\S*/, ['줄임', '…']], [/(점|땡땡이) ?(세|3) ?개\S*/, ['점세개']], [/(줄|작대기|막대기?|선) ?(세|3) ?개\S*/, ['줄세개']], [/별 ?(다섯|5) ?개\S*/, ['별다섯개']],
+  [/(당기|당겨|끌어내리|잡아당)\S*/, ['당겨', '당기', '끌어내리']], [/새로 ?고침\S*/, ['새로고침']],
+  [/(넘기|넘겨|넘어가)\S*/, ['넘기', '넘겨', '넘어가']], [/(펼치|펼쳐|펴지)\S*/, ['펼쳐', '펼치']], [/(접히|접는|접었|접기)\S*/, ['접혀', '접고', '접기']],
+  [/(올라오|올라와|튀어 ?나오|튀어 ?나와|밀려)\S*/, ['올라오', '올라와', '밀려나오']], [/(사라지|사라져|없어지|없어져)\S*/, ['사라지', '사라져']], [/(잠깐|잠시)\S*/, ['잠깐']],
+  [/(흘러|흐르)\S*/, ['흘러', '흐르']], [/(따라다니|따라다녀|따라오|따라와|떠다니|떠 ?있|둥둥)\S*/, ['따라오', '떠있']], [/(고정|붙어)\S*/, ['고정', '붙어', '붙은']],
+  [/(가리|가려|덮|막는|막아)\S*/, ['막고', '덮', '가려']], [/(까만|까맣|검은|검정|어두|어둡)\S*/, ['어둡게', '어두운', '검은']], [/(빨간|빨강|빨갛)\S*/, ['빨간']],
+  [/(동그란|동그라미|동글|둥근|원형)\S*/, ['동그란', '동그라미', '둥근']], [/네모\S*/, ['네모', '사각']], [/(플러스|더하기)\S*|\+/, ['+', '＋', '더하기', '플로팅버튼']], [/(마이너스|빼기)\S*/, ['−', '빼기']],
+  [/(사진|이미지)\S*/, ['사진', '그림']], [/(글자|글씨|텍스트)\S*/, ['글자', '글씨']], [/숫자\S*|개수\S*/, ['숫자', '개수']], [/(얼마나|퍼센트|%|진행)\S*/, ['얼마나', '진행', '%']],
+  [/(켜고|켜는|켜짐|온오프)\S*/, ['켜고', '켜지고']], [/(끄는|끄기|꺼짐)\S*/, ['끄는', '꺼지는']], [/(지우|삭제)\S*/, ['지우', '삭제']], [/(고르|골라|선택)\S*/, ['고르', '고름', '골라']],
+  [/마우스\S*|호버\S*/, ['마우스를올리', '마우스']], [/(스크롤|내리면|내릴)\S*/, ['스크롤', '내려', '내리', '내릴']], [/(크게|확대|커지)\S*/, ['크게', '커지']], [/(끌어|끌면|드래그)\S*/, ['끌어', '끌면']],
+  [/(비번|패스워드|암호)\S*/, ['비밀번호']], [/(색깔|색상)\S*/, ['색', '컬러']], [/(껐다|켰다)\S*/, ['켜고', '켜지고', '끄는']], [/(자르|잘리|잘려)\S*/, ['자르', '잘라', '줄임']], [/(격자|바둑판)\S*/, ['격자']],
+  [/(뜨는|뜨면|떠서|뜬|뜨기)\S*/, ['뜨는', '뜸', '뜬', '떠']], [/(물어|묻는|확인하)\S*/, ['물어', '묻', '확인·취소']], [/(클릭|누르|눌러|탭하)\S*/, ['누르', '눌러']], [/(천천히|느리|느린)\S*/, ['느리', '천천']],
+  [/(쓰는 ?중|치는 ?중|타이핑)\S*/, ['입력중', '답을쓰']], [/목록\S*|리스트\S*/, ['목록']], [/(질문|문답)\S*/, ['질문']], [/막대\S*|(?<= )바(?= |$)/, ['막대', '바']], [/(뒤집)\S*/, ['뒤집']], [/(배경)\S*/, ['배경']],
+  [/(추천|제안)\S*/, ['추천']], [/(설명|안내|알려주)\S*/, ['안내', '설명']], [/(취소|되돌)\S*/, ['취소', '되돌']], [/(입력|적는)\S*/, ['입력', '적는']], [/(페이지|쪽)\S*/, ['쪽번호', '페이지']],
+]
 
 /** 오타 짐작: 한 글자만 다른 이름을 찾아 ‘혹시 이거?’로 보여 줘요 */
 export function guess(query: string, max = 4): Entry[] {

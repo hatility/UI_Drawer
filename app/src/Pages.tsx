@@ -1,11 +1,12 @@
 // 레일 아래쪽에서 들어가는 화면들: 내 서랍(#/mine) · 비교(#/compare) · 새 소식(#/news)
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BookOpen, Copy, Download, FolderPlus, GraduationCap, Link2, MousePointerClick, Sparkles, Tag, Trash2, Upload, X } from 'lucide-react'
 import { DRAWERS, ENTRIES, FAMILIES, byId, inDrawer, josa, type Entry } from './data'
 import { DrawerTiles } from './DrawerTiles'
 import { Grid } from './Grid'
 import { Preview } from './Preview'
-import { addFolder, importPrefs, removeFolder, setPrefs, streakDays, toggleCompare, usePrefs, weekId } from './prefs'
+import { putBackup, takeBackup } from './backup'
+import { addFolder, dropMiss, removeFolder, setPrefs, streakDays, toggleCompare, usePrefs, weekId } from './prefs'
 import { BASIC, NAMES, tellOf } from './lore'
 import { NEWS } from './news'
 import { screenPrompt, useVibe } from './prompt'
@@ -19,12 +20,15 @@ import './pages.css'
 type Open = { onOpen: (id: string) => void; dex: Set<string> }
 const ids2 = (ids: string[]) => ids.map((id) => byId.get(id)).filter(Boolean) as Entry[]
 
-export function Mine({ onOpen, dex }: Open) {
+export function Mine({ onOpen, dex, start }: Open & { start?: string }) {
   const p = usePrefs()
   const names = Object.keys(p.folders)
   const [folder, setFolder] = useState(names[0])
-  const [tab, setTab] = useState<'got' | 'log' | 'set'>('got')
+  const [tab, setTab] = useState<'got' | 'log' | 'set'>(start === 'log' ? 'log' : 'got')
   const [vibe] = useVibe()
+  // ‘못 찾은 말’로 들어오면 그 자리로 바로 내려요
+  const missRef = useRef<HTMLElement>(null)
+  useEffect(() => { if (start === 'log') missRef.current?.scrollIntoView({ block: 'center' }) }, [start])
   const [name, setName] = useState('')
   const cur = p.folders[folder] ? folder : names[0]
   const started = DRAWERS.map((d) => ({ d, n: inDrawer(d.id).length, got: inDrawer(d.id).filter((e) => dex.has(e.id)).length })).filter((x) => x.got)
@@ -93,9 +97,16 @@ export function Mine({ onOpen, dex }: Open) {
           <h2>많이 연 카드</h2>
           {Object.keys(p.opens).length ? <ol className="top-open">{Object.entries(p.opens).slice(0, 10).map(([id, n]) => byId.has(id) && <li key={id}><button className="btn-text" onClick={() => onOpen(id)}>{byId.get(id)!.ko}</button><small>{n}번</small></li>)}</ol> : <Empty title="아직 연 카드가 없어요." how="카드를 열 때마다 여기에 횟수가 쌓여요." />}
         </section>
-        <section className="pg-sec">
-          <h2>찾았는데 없던 말 <small>사전에 없어서 못 찾은 말이에요.</small></h2>
-          {p.misses.length ? <div className="news-peek">{p.misses.map((m) => <span key={m} className="chip">{m}</span>)}<button className="btn-text" onClick={() => copyText(p.misses.map((m) => `- ${m}`).join('\n'), '목록을 복사했어요.')}>목록 복사</button></div> : <Empty title="아직 없어요." how="검색해서 아무것도 안 나온 말이 여기에 모여요. 새 카드를 제안할 때 써 주세요." />}
+        <section className="pg-sec" ref={missRef}>
+          <h2>못 찾은 말 <small>사전에서 못 찾은 말이에요. 이 브라우저에만 저장돼요.</small></h2>
+          {p.misses.length ? <>
+            <div className="news-peek">{p.misses.map((m) => <button key={m} className="chip" aria-label={`‘${m}’ 지우기`} onClick={() => { const keep = p.misses; dropMiss(m); say(`못 찾은 말에서 ‘${m}’ 한 개를 지웠어요.`, () => setPrefs(() => ({ misses: keep }))) }}>{m}<X size={16} /></button>)}</div>
+            <div className="mine-tools">
+              <button className="btn-text" onClick={() => copyText(p.misses.map((m) => `- ${m}`).join('\n'), '목록을 복사했어요.')}><Copy size={16} />목록 복사</button>
+              <a className="btn-text" href={issueUrl('new-card', `[새 카드] 못 찾은 말 ${p.misses.length}개`, { ko: p.misses.join(', ') })} target="_blank" rel="noopener noreferrer"><Link2 size={16} />깃허브에 제안하기</a>
+              <button className="btn-text danger" onClick={() => { const keep = p.misses; setPrefs(() => ({ misses: [] })); say('못 찾은 말을 모두 지웠어요.', () => setPrefs(() => ({ misses: keep }))) }}><Trash2 size={16} />모두 지우기</button>
+            </div>
+          </> : <Empty title="아직 없어요." how="찾아도 안 나온 말이 여기에 모여요. 새 카드를 제안할 때 써 주세요." />}
         </section>
       </>}
 
@@ -112,10 +123,10 @@ export function Mine({ onOpen, dex }: Open) {
         </section>
         <section className="pg-sec">
           <h2>내 기록은 어디에 저장되나요?</h2>
-          <p className="pg-note">모은 카드, 폴더, 퀴즈 기록, 설정은 모두 지금 쓰는 브라우저 안에만 저장돼요. 서버로 보내지 않아서 따로 가입할 필요가 없어요. 대신 다른 기기나 다른 브라우저에서는 보이지 않으니, 옮기고 싶으면 파일로 내려받아 다시 넣어 주세요.</p>
+          <p className="pg-note">모은 카드, 폴더, 퀴즈 기록, 설정은 모두 지금 쓰는 브라우저 안에만 저장돼요. 서버로 보내지 않아서 따로 가입할 필요가 없어요. 대신 다른 기기나 다른 브라우저에서는 보이지 않으니, 옮기고 싶으면 파일로 내려받아 다시 넣어 주세요. 파일을 넣으면 지금 기록이 파일에 담긴 기록으로 바뀌어요.</p>
           <div className="mine-tools">
-            <button className="btn-text" onClick={() => { save(JSON.stringify({ app: 'ui-drawer', dex: [...dex], folders: p.folders, compare: p.compare }, null, 2), 'ui-drawer-기록.json', 'application/json'); say('기록 파일을 내려받았어요.') }}><Download size={16} />기록 내려받기</button>
-            <label className="btn-text"><Upload size={16} />기록 파일 넣기<input type="file" accept="application/json,.json" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; if (f.size > 200_000) { say('200KB가 넘는 파일은 넣을 수 없어요.'); return } say(importPrefs(await f.text()) ? '기록을 넣었어요. 새로고침하면 모은 카드까지 보여요.' : '이 파일은 읽을 수 없어요. UI Drawer에서 내려받은 파일인지 확인해 주세요.') }} /></label>
+            <button className="btn-text" onClick={() => { save(takeBackup(), 'ui-drawer-기록.json', 'application/json'); say('기록 파일을 내려받았어요.') }}><Download size={16} />기록 내려받기</button>
+            <label className="btn-text"><Upload size={16} />기록 파일 넣기<input type="file" accept="application/json,.json" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; if (f.size > 1_000_000) { say('1MB가 넘는 파일은 넣을 수 없어요.'); return } const undo = putBackup(await f.text()); if (undo) say('기록을 넣었어요.', undo); else say('이 파일은 읽을 수 없어요. UI Drawer에서 내려받은 파일인지 확인해 주세요.') }} /></label>
           </div>
         </section>
         <section className="pg-sec">

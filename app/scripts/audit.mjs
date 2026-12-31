@@ -8,8 +8,8 @@ import { probe } from './probe.mjs'
 
 const BASE = process.argv.find((a) => a.startsWith('http')) || 'http://localhost:5180/'
 const ROUTES = ['#/', '#/dict', '#/dict/feedback', '#/dict/price', '#/dict/bank', '#/dict/symbol', '#/w/snackbar', '#/learn/compare', '#/learn/course', '#/learn/misname', '#/learn/fix', '#/learn/quiz', '#/learn/speed', '#/learn/reverse', '#/learn/find', '#/learn/spot',
-  '#/learn/wrong', '#/vs/modal/bottom-sheet', '#/vs/tooltip/popover', '#/annotate', '#/play', '#/tags', '#/mine', '#/compare', '#/news', '#/about', '#/drawers', '#/audit', '#/test', '#/share/%7B%22n%22%3A%22a%22%2C%22i%22%3A%5B%22toast%22%5D%7D', '#/dict?q']
-const M_ROUTES = ['#/', '#/dict/price', '#/w/snackbar', '#/w/fine-print', '#/learn', '#/mine', '#/mine/all', '#/play', '#/learn/course', '#/learn/quiz', '#/compare', '#/vs/modal/bottom-sheet', '#/tags', '#/news', '#/about', '#/drawers']
+  '#/learn/wrong', '#/vs/modal/bottom-sheet', '#/vs/tooltip/popover', '#/annotate', '#/play', '#/tags', '#/mine', '#/compare', '#/news', '#/about', '#/drawers', '#/find', '#/find/in', '#/review', '#/audit', '#/test', '#/share/%7B%22n%22%3A%22a%22%2C%22i%22%3A%5B%22toast%22%5D%7D', '#/dict?q']
+const M_ROUTES = ['#/', '#/dict/price', '#/w/snackbar', '#/w/fine-print', '#/learn', '#/mine', '#/mine/all', '#/play', '#/learn/course', '#/learn/quiz', '#/compare', '#/vs/modal/bottom-sheet', '#/tags', '#/news', '#/about', '#/drawers', '#/find', '#/find/in', '#/review']
 const SITES = ['bakery', 'community', 'bank', 'messenger', 'shop', 'booking', 'join', 'admin', 'delivery', 'music', 'docs', 'route', 'app']
 const problems = []
 const add = (where, what) => problems.push(`${where} · ${what}`)

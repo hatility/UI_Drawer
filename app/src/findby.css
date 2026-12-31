@@ -1,0 +1,16 @@
+/* 골라서 찾기: 테두리 없이, 고른 자리에만 색 */
+.fb { padding: 16px 0 32px; } .fb :is(h1, h2, p) { margin: 0; } .fb h1 { font: 700 26px/34px var(--font); } .fb > p { padding: 4px 0 14px; color: var(--md-on-surface-variant); word-break: keep-all; }
+.fb-spots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 -6px; }
+.fb-spots button { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 10px 2px 8px; border-radius: 14px; color: var(--md-on-surface-variant); font: 400 14px/20px var(--font); text-align: center; }
+.fb-spots button:hover { background: var(--md-surface-container-low); } .fb-spots [aria-pressed=true], .fb-spots [aria-pressed=true]:hover { background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-weight: 700; }
+.fb-spots svg { width: 40px; height: 50px; fill: var(--md-outline-variant); } .fb-f { fill: none; stroke: var(--md-outline); stroke-width: 2; } .fb-l { stroke: var(--md-outline-variant); stroke-width: 3; stroke-linecap: round; } .fb-d { fill: var(--md-outline); }
+.fb-spots [aria-pressed=true] svg { fill: var(--md-primary); } [aria-pressed=true] .fb-f { stroke: var(--md-primary); } [aria-pressed=true] .fb-d { fill: var(--md-primary); } [aria-pressed=true] .fb-l { stroke: color-mix(in srgb, var(--md-primary) 45%, transparent); }
+.fb h2 { display: flex; align-items: baseline; gap: 8px; padding: 28px 0 12px; font: 700 18px/26px var(--font); } .fb h2 small { color: var(--md-on-surface-variant); font: 400 14px/20px var(--font); }
+.fb-cards { --k: 0.68; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; } .fb-cards button { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 0; border-radius: 12px; text-align: left; } .fb-cards b { font: 600 15px/21px var(--font); word-break: keep-all; }
+/* 사파리는 zoom 으로 줄인 글자를 9px 밑으로 안 줄여서 scale 로 줄여요 */
+.fb-pic { position: relative; display: block; width: 100%; aspect-ratio: 236 / 152; overflow: hidden; border-radius: 12px; background: var(--md-surface-container-low); }
+.fb-pic .pv--card.ss-stage { position: absolute; left: 50%; top: 50%; zoom: 1; width: 236px; height: 152px; margin: -76px 0 0 -118px; transform: scale(var(--k)); transform-origin: 50% 50%; }
+.fb-cards button:hover .fb-pic { background: var(--md-surface-container-high); }
+.fb .fb-end { padding: 28px 0 0; } .fb-end a { color: var(--md-primary); font-weight: 600; }
+@media (max-width: 350px) { .fb-cards { --k: 0.56; } .fb-spots button { font-size: 13px; } }
+@media (min-width: 700px) { .fb-spots { grid-template-columns: repeat(7, minmax(0, 116px)); } .fb-cards { --k: 0.8; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 24px 16px; } }

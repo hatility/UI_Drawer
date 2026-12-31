@@ -30,9 +30,13 @@ export type Prefs = {
   rules: [string, string][]
   /** 우리 팀이 부르는 이름: 카드 id → 이름들 (검색에도 쓰여요) */
   team: Record<string, string[]>
+  /** 복습: 카드 id → [다음에 물어볼 날, 며칠 간격] */
+  due: Record<string, [string, number]>
+  /** 오늘 복습에 나온 카드와 맞힌 결과 */
+  review: { day: string; ids: string[]; ok: boolean[] }
 }
 const KEY = 'ui-drawer-prefs'
-const DEFAULT: Prefs = { theme: 'auto', lang: 'ko', folders: { 즐겨찾기: [] }, compare: [], recent: [], density: 'cozy', quiz: { streak: 0, best: 0, wrong: [] }, view: { big: false, contrast: false }, misses: [], week: { id: '', score: 0, best: 0 }, opens: {}, days: [], audit: [], notify: false, rules: [], team: {} }
+const DEFAULT: Prefs = { theme: 'auto', lang: 'ko', folders: { 즐겨찾기: [] }, compare: [], recent: [], density: 'cozy', quiz: { streak: 0, best: 0, wrong: [] }, view: { big: false, contrast: false }, misses: [], week: { id: '', score: 0, best: 0 }, opens: {}, days: [], audit: [], notify: false, rules: [], team: {}, due: {}, review: { day: '', ids: [], ok: [] } }
 /** 이번 주 이름 (월요일 기준, 예: 2026-W47) */
 export const weekId = (d = new Date()) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = t.getUTCFullYear(); return `${y}-W${String(Math.ceil(((+t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)).padStart(2, '0')}` }
 
@@ -74,19 +78,7 @@ export const noteDay = () => { const d = today(); if (state.days.includes(d)) re
 export const streakDays = (days: string[]) => { let n = 0; const t = new Date(); for (;;) { const d = new Date(t); d.setDate(t.getDate() - n); if (!days.includes(d.toLocaleDateString('sv-SE'))) return n; n++ } }
 /** 검색해도 없던 말을 모아 둬요 (최대 30개) */
 export const noteMiss = (q: string) => setPrefs((p) => (p.misses.includes(q) ? {} : { misses: [q, ...p.misses].slice(0, 30) }))
-/** 내보낸 JSON 을 다시 넣어요. 모르는 값은 버려요 */
-export function importPrefs(json: string): boolean {
-  try {
-    const d = JSON.parse(json)
-    if (!d || typeof d !== 'object') return false
-    const ok = (x: unknown): x is string[] => Array.isArray(x) && x.every((y) => typeof y === 'string')
-    const folders = d.folders && typeof d.folders === 'object' ? Object.fromEntries(Object.entries(d.folders).filter(([k, v]) => typeof k === 'string' && k.length <= 20 && ok(v))) as Record<string, string[]> : undefined
-    setPrefs((p) => ({ ...(folders ? { folders } : {}), ...(ok(d.compare) ? { compare: d.compare.slice(0, 4) } : {}) }))
-    if (ok(d.dex)) { try { localStorage.setItem('ui-drawer-dex', JSON.stringify(d.dex)) } catch { /* 이번 방문만 */ } }
-    return true
-  } catch { return false }
-}
-
+export const dropMiss = (q: string) => setPrefs((p) => ({ misses: p.misses.filter((x) => x !== q) }))
 /** PC 화면 ↔ 휴대폰 화면을 직접 골라요. 고른 것은 기억하고, 보던 곳(# 뒤)은 그대로예요 (public/device.js 와 짝) */
 export function goScreen(to: 'pc' | 'm') {
   const own = matchMedia('(pointer: coarse)').matches ? 'm' : 'pc' // 이 기기의 원래 화면이면 적어 둘 것이 없어요

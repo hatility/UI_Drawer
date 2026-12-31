@@ -12,6 +12,7 @@
 .mc :is(.m-scroll, .m-text) h2 { margin: 28px 0 4px; padding: 0 var(--pad); font: 700 15px/22px var(--font); color: var(--md-primary); }
 .m-scroll h3 { margin: 12px 0 2px; padding: 0 var(--pad); font: 600 14px/20px var(--font); color: var(--dim); }
 .m-head { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 24px var(--pad) 12px; } .m-head h1 { flex: 1; } .m-head small { color: var(--dim); font-size: 14px; }
+ .m-rv { margin: -10px 0; font-size: 15px; white-space: nowrap; align-self: center; }
 
 /* 아래 메뉴 셋 */
 .m-tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--line); }
@@ -39,12 +40,14 @@
 .m-now b { min-width: 0; font: 700 20px/26px var(--font); } .m-now small { flex: none; color: var(--dim); font-size: 14px; }
 .m-now span { flex: none; display: inline-flex; align-items: center; gap: 2px; margin-left: auto; align-self: center; color: var(--md-primary); font-size: 14px; font-weight: 600; }
 
+.m-field .m-link { flex: none; padding: 0 10px 0 4px; font-size: 15px; }
+
 /* 누르는 줄 · 글자 단추 */
 .m-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; padding: 6px var(--pad) !important; }
 .m-line svg { flex: none; color: var(--dim); } .m-line small { color: var(--dim); font-size: 14px; font-variant-numeric: tabular-nums; }
 .m-link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; color: var(--md-primary); font-weight: 600; }
 .m-more { justify-content: center; width: 100%; min-height: 54px; } .mc .m-none { padding: 4px var(--pad) 8px; color: var(--dim); }
-.m-empty { padding-top: 28px; } .m-empty > b, .m-empty > p { display: block; padding: 0 var(--pad); } .m-empty > p { margin-bottom: 12px; color: var(--dim); }
+.mc .miss { margin: 0; padding: 12px var(--pad) 20px; } .m-empty { padding-top: 28px; } .m-empty > b, .m-empty > p { display: block; padding: 0 var(--pad); } .m-empty > p { margin-bottom: 12px; color: var(--dim); }
 .m-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 var(--pad); }
 .m-set > div { display: flex; padding: 3px; border-radius: 12px; background: var(--md-surface-container-high); } .m-set button { min-height: 40px; padding: 0 12px; border-radius: 9px; font: 500 14px/20px var(--font); }
 .m-set [aria-checked=true] { background: var(--md-surface); color: var(--md-primary); font-weight: 700; }
@@ -63,6 +66,7 @@
 .m-fold { border-top: 1px solid var(--line); } .m-fold summary { display: flex; justify-content: space-between; align-items: center; min-height: 54px; padding: 0 var(--pad); font-weight: 600; list-style: none; cursor: pointer; } .m-fold summary::-webkit-details-marker { display: none; }
 .m-fold summary svg { transition: rotate 0.2s var(--md-ease); } .m-fold[open] summary svg { rotate: 180deg; } .m-fold > div { padding-bottom: 16px; }
 .m-fold h3 { margin: 12px 0 4px; padding: 0 var(--pad); font: 600 14px/20px var(--font); color: var(--dim); } .m-fold h3:first-child { margin-top: 0; }
+.m-fold .m-gen { padding: 0 var(--pad); margin: 0 0 12px; color: var(--dim); font-size: 14px; line-height: 20px; }
 .m-fold dl { display: grid; gap: 10px; padding: 0 var(--pad); } .m-fold dt { color: var(--dim); font-size: 14px; line-height: 20px; }
 .m-act { flex: none; display: grid; grid-template-columns: 52px 1fr 52px; gap: 4px; align-items: center; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 .m-act > button:not(.m-go) { display: grid; place-items: center; height: 50px; } .m-act button:disabled { opacity: 0.3; }

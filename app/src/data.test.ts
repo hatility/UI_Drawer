@@ -132,6 +132,27 @@ test('바이브 코딩 프롬프트: 모든 카드에서 만들어지고, 직접
   expect(screenPrompt(ENTRIES.slice(0, 3), 'HTML')).toContain('1.')
 })
 
+test('만드는 법: 100장은 그 카드에 맞는 글이 있어요', async () => {
+  const { HOW } = await import('./how')
+  const { a11yTips, makeTips } = await import('./a11y')
+  const { byId } = await import('./data')
+  const ids = Object.keys(HOW)
+  expect(ids).toHaveLength(100)
+  expect(ids.filter((id) => !byId.has(id))).toEqual([])
+  for (const [id, [make, avoid, a11y]] of Object.entries(HOW)) { expect(make.length, id).toBe(3); expect(avoid.length, id).toBe(2); for (const t of [...make, ...avoid, ...(a11y ?? [])]) expect(t, id).toMatch(/요$/) }
+  // 바텀시트에 메뉴 글이 나오던 것 (0.9.0 까지)
+  expect([...makeTips('bottom-sheet', 'nav'), ...a11yTips('bottom-sheet', 'nav')].join()).not.toMatch(/7개|aria-current/)
+})
+
+test('골라서 찾기: 적어 둔 카드는 모두 있고, 자리마다 한 번씩만 나와요', async () => {
+  const { ASK, PICK, groupsAt } = await import('./pick')
+  const { byId } = await import('./data')
+  const words = new Set<string>(ASK.flatMap((a) => a.opts.map(([v]) => v)))
+  for (const [id, s] of PICK) { expect(byId.has(id), id).toBe(true); for (const w of s) expect(words.has(w), `${id} ${w}`).toBe(true); for (const a of ASK) expect(a.opts.some(([v]) => s.has(v)), `${id} ${a.id}`).toBe(true) }
+  for (const [w] of ASK[0].opts) { const l = groupsAt(w).flatMap((g) => g.list.map((e) => e.id)); expect(new Set(l).size, w).toBe(l.length); expect(l.length, w).toBe([...PICK.values()].filter((s) => s.has(w)).length) }
+  expect(groupsAt('bottom').find((g) => g.v === 'tap')!.list.map((e) => e.id)).toContain('bottom-sheet')
+})
+
 test('이름과 영어 이름이 똑같은 카드는 없어요', () => {
   for (const f of ['ko', 'en'] as const) {
     const seen = new Map<string, string>()

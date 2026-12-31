@@ -56,6 +56,7 @@ export function Learn({ onOpen, dex, duel, start }: { onOpen: (id: string) => vo
           <p>생김새가 비슷해서 헷갈리는 짝 {pairs.length}쌍을 나란히 보고, 문제로 확인해 봐요.</p>
         </div>
         <div className="ln-nav">
+          <a className="ln-text" href="#/review"><RotateCcw size={16} />오늘 복습 다섯 장</a>
           <div className="seg" role="tablist" aria-label="배우기 묶음">
             {GROUPS.map(([g, t, ms]) => { const on = ms.some(([m]) => m === mode); return <button key={g} role="tab" aria-selected={on} className={on ? 'on' : ''} onClick={() => !on && setMode(ms[0][0])}>{on && <Check size={16} />}{t}</button> })}
           </div>
